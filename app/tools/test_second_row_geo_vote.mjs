@@ -46,7 +46,7 @@ const MEASURE = `(() => {
   };
   const th2 = document.getElementById("th2");
   const img = th2 && th2.querySelector("img");
-  const lbl = document.querySelector("#instSum .lbl") || document.getElementById("instSum");
+  const lbl = document.querySelector("#geoSum .lbl") || document.getElementById("geoSum");
   const cs = lbl ? getComputedStyle(lbl) : null;
   const th3 = document.getElementById("th3");
   const svg = th3 && th3.querySelector("svg");
@@ -84,7 +84,7 @@ async function waitReady(frame) {
   await frame.waitForFunction(() => document.body && document.body.dataset.ready === "1", null, { timeout: 20000 });
   await frame.waitForFunction(() => {
     const img = document.querySelector("#th2 img");
-    const lbl = document.querySelector("#instSum .lbl");
+    const lbl = document.querySelector("#geoSum .lbl");
     const svg = document.querySelector("#th3 svg");
     return img && img.getBoundingClientRect().width > 0 && lbl && lbl.textContent.trim() === "United States" && svg;
   }, null, { timeout: 15000 });

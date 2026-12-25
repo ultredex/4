@@ -45,8 +45,9 @@ async function bars() {
       ph: document.getElementById("dq").placeholder,
       place: document.getElementById("gq").placeholder,
       name: document.getElementById("instSum").textContent,
-      vx: x("vtitle"),
-      ix: x("instLbl"),
+      geo: (document.getElementById("geoSum") || {}).textContent || "",
+      vx: x("instSum"),
+      ix: x("geoLbl"),
       th1: slot("th1"),
       th2: slot("th2"),
       th3: slot("th3"),
@@ -62,7 +63,8 @@ try {
   assert.equal(empty.list, false);
   assert.equal(empty.search, "All");
   assert.equal(empty.ph, "[select institution]");
-  assert.equal(empty.name, "United States");
+  assert.equal(empty.name, "All");
+  assert.equal((empty.geo || "").trim(), "United States");
   assert.equal(empty.th1.svg, true);
   assert.equal(empty.th1.src, "");
   assert.equal(empty.th1.html.includes("udx-grid"), true);
@@ -76,8 +78,8 @@ try {
   assert.equal(empty.th2.before, "none");
   assert.equal(empty.th2.d, "flex");
   assert.equal(empty.th2.w, 30);
-  assert.ok(Math.abs(empty.vx - 52) < 1, `search label x ${empty.vx}`);
-  assert.ok(Math.abs(empty.ix - 52) < 1, `institution label x ${empty.ix}`);
+  assert.ok(Math.abs(empty.vx - 52) < 1, `institution label x ${empty.vx}`);
+  assert.ok(Math.abs(empty.ix - 52) < 1, `geo label x ${empty.ix}`);
   assert.equal(empty.place, "United States");
   assert.ok(empty.th3.w > 0, "place bar keeps the United States icon");
   assert.equal(empty.th3.html.includes(HOUSE), false);

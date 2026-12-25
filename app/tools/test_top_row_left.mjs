@@ -1,7 +1,7 @@
 // dex362: Directory top-row left side matches the v4 Vote tab.
-// Grid icon in the 30px slot, closed label "All" at 16px / 600 /
+// Grid icon in the 30px slot, closed Institution label "All" at 16px / 600 /
 // rgb(28, 25, 23) / x=52, on standalone and ?embed=1, mobile and desktop.
-// Clicking the label still opens #q. Typing searches the directory.
+// The search button still opens #q. Typing searches the directory.
 // Second-row geo label starts at x=52, matching Vote. Bar heights stay 49 / 50.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -35,7 +35,7 @@ const MEASURE = `(() => {
     r.setEnd(n, Math.min(1, n.textContent.length));
     return Math.round(r.getBoundingClientRect().x * 10) / 10;
   };
-  const vt = document.getElementById("vtitle");
+  const vt = document.getElementById("instSum") || document.getElementById("vtitle");
   const th1 = document.getElementById("th1");
   const svg = th1 && th1.querySelector("svg.udx-grid");
   const icon = svg && svg.getBoundingClientRect();
@@ -56,6 +56,7 @@ const MEASURE = `(() => {
     grid: !!(svg && svg.querySelectorAll("rect").length === 4),
     instX: instText ? textX(instText) : (inst ? textX(inst) : null),
     inst: (instText && instText.textContent || "").trim(),
+    geo: ((document.getElementById("geoSum") || {}).textContent || "").trim(),
     qHidden: !document.body.classList.contains("srchfs"),
     qPlaceholder: q ? q.placeholder : "",
     searchH: Math.round(document.getElementById("barSearch").getBoundingClientRect().height),
@@ -65,7 +66,7 @@ const MEASURE = `(() => {
 async function waitReady(page) {
   await page.waitForFunction(() => document.body && document.body.dataset.ready === "1", null, { timeout: 20000 });
   await page.waitForFunction(() => {
-    const vt = document.getElementById("vtitle");
+    const vt = document.getElementById("instSum");
     const svg = document.querySelector("#th1 svg.udx-grid");
     return vt && vt.textContent.trim() === "All" && svg && svg.getBoundingClientRect().width > 1;
   }, null, { timeout: 10000 });
@@ -85,8 +86,9 @@ function assertLeft(snap, embed, label) {
   assert.equal(snap.icon.w, 24, label + " icon w " + JSON.stringify(snap.icon));
   assert.equal(snap.icon.h, 24, label + " icon h " + JSON.stringify(snap.icon));
   assert.equal(snap.searchH, 49, label + " top bar height " + snap.searchH);
-  assert.equal(snap.inst, "United States", label + " second row geo label " + snap.inst);
-  assert.ok(Math.abs(snap.instX - 52) <= 1.5, label + " second row x " + snap.instX);
+  assert.equal(snap.inst, "All", label + " institution label " + snap.inst);
+  assert.equal(snap.geo, "United States", label + " second row geo label " + snap.geo);
+  assert.ok(Math.abs(snap.instX - 52) <= 1.5, label + " institution x " + snap.instX);
 }
 
 const server = await startServer();
@@ -109,7 +111,7 @@ try {
         const snap = await page.evaluate(MEASURE);
         assertLeft(snap, embed, label);
 
-        await page.click("#vtitle");
+        await page.click("#bSearch");
         await page.waitForFunction(() => document.body.classList.contains("srchfs"), null, { timeout: 5000 });
         const q = page.locator("#q");
         await q.waitFor({ state: "visible", timeout: 5000 });
