@@ -1625,7 +1625,7 @@ html:not(.udx-embed) body.d096 #barGeo > #instLbl {
    bottom Geo silhouette stay. */
 html body.d096 #barSearch > #bSearch {
   position: relative !important;
-  top: 4px !important;
+  top: 0 !important;
   margin-top: 0 !important;
   align-self: flex-start !important;
 }
@@ -1884,4 +1884,96 @@ html.udx-embed body.d096.srchfs #barSearch > #qWrap {
 body.d096.listv.fltfs.subv.locv:not(.srchfs):not(.geofs) #barSub { display: none !important; }
 body.d096.listv.fltfs.subv.locv:not(.srchfs):not(.geofs) .panel {
   top: calc(var(--sat) + var(--bar) * 2 + var(--gap)) !important;
+}
+
+/* dex361: Directory chrome matches the v4a Vote tab.
+   Top rows stay Vote's 49px / 56px / 50px on standalone and ?embed=1.
+   v4a clips the Directory iframe top-right through sat+55, so the
+   second-row filter at sat+57 stays visible and flush with Vote.
+   The place bar keeps Vote's 4px gap above the host nav: standalone
+   bottom is sab+52, and the Directory slot sits 4px above the iframe
+   floor. Full-height ?embed=1 opened directly still seats the bar on
+   the page floor. Boundaries stay 3px above the globe, and the layer
+   button stays 8px above Boundaries. Round buttons keep overflow
+   visible so the circle and drop shadow paint. */
+html body.d096:not(.srchfs) #barSearch {
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+html body.d096:not(.srchfs) #barSearch::after {
+  height: 7px !important;
+  box-shadow: none !important;
+  border-bottom: 0 !important;
+}
+html body.d096 #barGeo,
+html body.d096 #barCat {
+  box-shadow: inset 0 1px rgba(28, 25, 23, .18) !important;
+}
+html.udx-embed body.d096:not(.srchfs) #barSearch {
+  height: calc(49px + var(--sat)) !important;
+  min-height: calc(49px + var(--sat)) !important;
+  padding-bottom: 0 !important;
+}
+html.udx-embed body.d096:not(.listv) #barGeo,
+html.udx-embed body.d096.listv.udxall:not(.srchfs):not(.geofs):not(.fltfs) #barGeo,
+html.udx-embed body.d096.listv.orgsel:not(.srchfs):not(.geofs):not(.fltfs) #barGeo,
+html.udx-embed body.d096.listv:not(.srchfs):not(.geofs):not(.fltfs) #barCat {
+  top: calc(var(--sat) + 56px) !important;
+}
+html.udx-embed body.d096 #barGeo,
+html.udx-embed body.d096 #barCat {
+  height: 50px !important;
+  min-height: 50px !important;
+}
+html.udx-embed body.d096.d096 #bInst:is(.on, :not(.on), :hover, :active, :focus, :focus-visible) {
+  top: calc(var(--sat) + 57px) !important;
+}
+html body.d096 #bInst,
+html body.d096 #bInst.on,
+html body.d096 #bInst:not(.on),
+html body.d096 #bSearch,
+html body.d096 #bGlobe,
+html body.d096 #bLyr,
+html body.d096 #dexLyrBtn {
+  overflow: visible !important;
+}
+html body.d096 #barBottom {
+  background: #fff !important;
+  padding-bottom: 0 !important;
+}
+html:not(.udx-embed) body.d096 #barBottom,
+html:not(.udx-embed) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
+  bottom: calc(var(--sab) + 52px) !important;
+}
+html.udx-embed.udx-embed-slot body.d096 #barBottom,
+html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
+  bottom: 4px !important;
+}
+html.udx-embed:not(.udx-embed-slot) body.d096 #barBottom,
+html.udx-embed:not(.udx-embed-slot) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
+  bottom: 0 !important;
+}
+html:not(.udx-embed) body.d096.d096 #rail2,
+html:not(.udx-embed) body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
+  bottom: calc(var(--sab) + 104px) !important;
+}
+html.udx-embed.udx-embed-slot body.d096.d096 #rail2,
+html.udx-embed.udx-embed-slot body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
+  bottom: 56px !important;
+}
+html.udx-embed:not(.udx-embed-slot) body.d096.d096 #rail2,
+html.udx-embed:not(.udx-embed-slot) body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
+  bottom: 52px !important;
+}
+html:not(.udx-embed) body.d096 #dexLyr {
+  top: auto !important;
+  bottom: calc(var(--sab) + 160px) !important;
+}
+html.udx-embed.udx-embed-slot body.d096 #dexLyr {
+  top: auto !important;
+  bottom: 112px !important;
+}
+html.udx-embed:not(.udx-embed-slot) body.d096 #dexLyr {
+  top: auto !important;
+  bottom: 108px !important;
 }

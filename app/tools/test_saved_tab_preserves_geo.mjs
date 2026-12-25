@@ -209,7 +209,7 @@ const browser = await chromium.launch({
 try {
   await run(browser, server.port, 1440, 900, false);
   await run(browser, server.port, 390, 844, true);
-  console.log("dex352 saved tab preserves geo: France list, Chicago, Illinois, Texas, institutions; desktop and mobile");
+  console.log("dex362 saved tab preserves geo: France list, Chicago, Illinois, Texas, institutions; desktop and mobile");
 } finally {
   await browser.close();
   await server.close();

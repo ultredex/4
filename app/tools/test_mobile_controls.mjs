@@ -1,7 +1,7 @@
 // dex198: on a phone the layer row, the boundary icons and the geo bar
 // stay a gap apart. The Bubbles label does not stay up.
 // dex279: the Census/Esri chip is not on the map. Desktop keeps the gap above the globe.
-// dex352: standalone Boundaries sit on the Vote slot, so the phone layer
+// dex362: standalone Boundaries sit on the Vote slot, so the phone layer
 // gap is 29px and the desktop globe gap is 3px. The layer button stays.
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
@@ -145,7 +145,7 @@ try {
       assert.equal(pack.lab.text, "Bubbles");
     }
   }
-  console.log("dex352 mobile controls: 29px layer gaps at 375 and 430, no overlap, no hanging tooltip, no map credit chip; desktop globe gap stays 3px");
+  console.log("dex362 mobile controls: 29px layer gaps at 375 and 430, no overlap, no hanging tooltip, no map credit chip; desktop globe gap stays 3px");
 } finally {
   try { browser.close(); } catch {}
   chrome.kill("SIGKILL");
