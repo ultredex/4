@@ -133,7 +133,7 @@ function assertVisibleAll(painted, label) {
   assert.notEqual(painted.bg, "rgb(0, 0, 0)", label + " button stayed black");
   assert.equal(painted.catShown && painted.catText.includes("[all]"), false, label + " placeholder is painted " + JSON.stringify(painted));
   assert.equal(painted.sumShown, true, label + " institution field is hidden " + JSON.stringify(painted));
-  assert.equal(painted.sumText, "United States", label + " visible geo field " + JSON.stringify(painted));
+  assert.equal(painted.sumText, "All", label + " visible institution field " + JSON.stringify(painted));
 }
 async function waitLocSettled(label) {
   await evaluate(`new Promise((res, rej) => {
@@ -293,7 +293,7 @@ try {
   let home = await evaluate(MEASURE);
   expectBtn(home, 390);
   assert.equal(home.fltfs, false);
-  assert.equal(home.inst.text, "United States");
+  assert.equal(home.inst.text, "All");
   assert.equal(home.search.text, "All");
   expectText(home);
   await shot("10-collapsed-all.png");

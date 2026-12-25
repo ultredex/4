@@ -1973,5 +1973,332 @@ async function udxPlaceEnsure(){return udxPlaceEnsureQuery(i.q)}
 let udxEmbedDqApplyRestore = null;
 udxEmbedDqSync();
 
+/* dex363: Institution sits on the top row and Geo sits on the second row.
+   Each bar keeps a real text input in the label slot. Focus clears the
+   current label so typing starts immediately, the matching menu opens
+   underneath, and an empty blur restores the value that was showing. */
+(function udxInlineFilterBars(){
+  const INST_ALL = "All";
+  let instPrior = INST_ALL;
+  let geoPrior = "United States";
+  let instPicked = 0;
+  let geoPicked = 0;
+  let geoOpen = 0;
+  let syncing = 0;
+
+  function el(id){ return document.getElementById(id); }
+  function instLabel(){
+    const org = el("instLbl") && el("instLbl").classList.contains("hasorg");
+    const name = ((el("instSum") && el("instSum").textContent) || "").replace(/\s+/g, " ").trim();
+    if (org && name && name !== "United States") return name;
+    if (document.body.classList.contains("fltfs") && name && !/^\[/.test(name) && name !== "United States") return name;
+    return INST_ALL;
+  }
+  function geoLabel(){
+    const gq = el("gq");
+    const cap = el("geoCap");
+    const text = ((gq && (gq.placeholder || gq.dataset.ph)) || (cap && cap.textContent) || "United States").replace(/\s+/g, " ").trim();
+    return text || "United States";
+  }
+  function setSum(id, text){
+    const sum = el(id);
+    if (!sum) return;
+    const next = String(text || "");
+    if ((sum.textContent || "").replace(/\s+/g, " ").trim() === next) return;
+    sum.innerHTML = '<span class="lbl">' + next.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])) + "</span>";
+  }
+  function ensureGeoField(){
+    const bar = el("barGeo");
+    if (!bar || el("geoLbl")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "grow fsum";
+    wrap.id = "geoLbl";
+    wrap.innerHTML = '<div id="geoSum"><span class="lbl">United States</span></div><input id="gqBar" type="search" inputmode="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="" aria-label="Geo filter" aria-autocomplete="list">';
+    const inst = el("instLbl");
+    if (inst && inst.parentElement === bar) bar.insertBefore(wrap, inst);
+    else bar.appendChild(wrap);
+  }
+  function placeBars(){
+    const search = el("barSearch");
+    const geo = el("barGeo");
+    const inst = el("instLbl");
+    const title = el("vtitle");
+    const bSearch = el("bSearch");
+    if (!search || !geo || !inst) return;
+    const sheet = document.body.classList.contains("fltfs") && !document.body.classList.contains("udx-inline-inst");
+    if (sheet) {
+      if (inst.parentElement !== geo) geo.insertBefore(inst, el("geoLbl") || null);
+    } else if (inst.parentElement !== search) search.insertBefore(inst, bSearch || null);
+    if (title) {
+      title.hidden = true;
+      title.setAttribute("aria-hidden", "true");
+    }
+    ensureGeoField();
+    const geoLbl = el("geoLbl");
+    if (geoLbl && geoLbl.parentElement !== geo) {
+      const bInst = el("bInst");
+      if (bInst && bInst.parentElement === geo) geo.insertBefore(geoLbl, bInst);
+      else geo.appendChild(geoLbl);
+    }
+    inst.setAttribute("aria-label", "Institution filter");
+  }
+  function paintClosed(){
+    if (syncing) return;
+    syncing = 1;
+    try {
+      placeBars();
+      const inst = el("instLbl");
+      const dq = el("dq");
+      const geo = el("geoLbl");
+      const gqBar = el("gqBar");
+      const instFocus = dq && document.activeElement === dq;
+      const geoFocus = gqBar && document.activeElement === gqBar;
+      if (!instFocus) {
+        const sheet = document.body.classList.contains("fltfs") && !document.body.classList.contains("udx-inline-inst");
+        if (!sheet) {
+          const label = instLabel();
+          setSum("instSum", label);
+          if (inst && !(dq && dq.value.trim())) inst.classList.remove("typing");
+          if (dq && document.activeElement !== dq && !document.body.classList.contains("fltfs")) dq.value = "";
+        }
+      }
+      if (!geoFocus) {
+        setSum("geoSum", geoLabel());
+        if (geo) geo.classList.remove("typing");
+        if (gqBar && document.activeElement !== gqBar) gqBar.value = "";
+      }
+      const title = el("vtitle");
+      if (title && title.textContent !== instLabel()) title.textContent = instLabel();
+    } finally {
+      syncing = 0;
+    }
+  }
+  function focusInput(input){
+    if (!input) return;
+    try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (err) {} }
+    try { input.setSelectionRange(0, 0); } catch (e) {}
+  }
+  function openInst(){
+    const inst = el("instLbl");
+    const dq = el("dq");
+    if (!inst || !dq) return;
+    instPrior = instLabel();
+    instPicked = 0;
+    if (!document.body.classList.contains("fltfs")) document.body.classList.add("udx-inline-inst");
+    if (typeof udxFlt === "function") udxFlt(true, true);
+    inst.classList.add("typing");
+    dq.value = "";
+    dq.placeholder = "";
+    focusInput(dq);
+    dq.placeholder = "";
+    if (typeof Dt === "function") Dt();
+  }
+  function closeInstIfEmpty(){
+    const dq = el("dq");
+    const inst = el("instLbl");
+    if (!dq || instPicked) return;
+    if ((dq.value || "").trim()) return;
+    dq.value = "";
+    if (inst) inst.classList.remove("typing");
+    const inline = document.body.classList.contains("udx-inline-inst");
+    document.body.classList.remove("udx-inline-inst");
+    if (inline && document.body.classList.contains("fltfs") && typeof udxFlt === "function") udxFlt(false);
+    paintClosed();
+    if (inline) setSum("instSum", instPrior || INST_ALL);
+  }
+  function placeGeoMenu(){
+    const menu = el("geoMenu");
+    const bar = el("barGeo");
+    if (!menu || !bar) return;
+    const r = bar.getBoundingClientRect();
+    menu.hidden = false;
+    document.documentElement.style.setProperty("--udx-geo-menu-top", r.bottom + "px");
+    menu.style.position = "fixed";
+    menu.style.top = r.bottom + "px";
+    menu.style.bottom = "auto";
+    menu.style.left = "0px";
+    menu.style.right = "0px";
+    menu.style.width = "auto";
+    menu.style.maxHeight = Math.max(160, innerHeight - r.bottom - 12) + "px";
+    menu.style.zIndex = "1300";
+  }
+  function openGeo(){
+    const geo = el("geoLbl");
+    const gqBar = el("gqBar");
+    const gq = el("gq");
+    if (!geo || !gqBar || !gq) return;
+    geoPrior = geoLabel();
+    geoPicked = 0;
+    geoOpen = 1;
+    document.body.classList.add("udx-inline-geo");
+    geo.classList.add("typing");
+    gqBar.value = "";
+    gq.value = "";
+    focusInput(gqBar);
+    try { if (typeof Gt === "function") Gt(true); } catch (e) {}
+    try { if (typeof wn === "function") wn(); } catch (e) {}
+    q = "geoMenu";
+    try { if (typeof dt === "function") dt(); } catch (e) {}
+    placeGeoMenu();
+    const kick = () => { if (geoOpen) { try { dt(); } catch (e) {} placeGeoMenu(); } };
+    try { if (!Ut && typeof ba === "function") ba().then(kick); } catch (e) {}
+  }
+  function closeGeoIfEmpty(){
+    const gqBar = el("gqBar");
+    const geo = el("geoLbl");
+    if (!gqBar || geoPicked) return;
+    if ((gqBar.value || "").trim()) return;
+    geoOpen = 0;
+    document.body.classList.remove("udx-inline-geo");
+    if (geo) geo.classList.remove("typing");
+    const menu = el("geoMenu");
+    if (menu) { menu.hidden = true; menu.innerHTML = ""; }
+    try { if (typeof wn === "function") wn(); } catch (e) {}
+    try { if (typeof Gt === "function") Gt(false); } catch (e) {}
+    const gq = el("gq");
+    if (gq) {
+      gq.value = "";
+      gq.placeholder = geoPrior || "United States";
+      if (gq.dataset) gq.dataset.ph = gq.placeholder;
+    }
+    const cap = el("geoCap");
+    if (cap) cap.textContent = geoPrior || "United States";
+    paintClosed();
+    setSum("geoSum", geoPrior || geoLabel());
+  }
+  function syncGeoQuery(){
+    const gqBar = el("gqBar");
+    const gq = el("gq");
+    if (!gqBar || !gq) return;
+    gq.value = gqBar.value;
+    try { if (typeof Gt === "function") Gt(true); } catch (e) {}
+    q = "geoMenu";
+    try { if (typeof dt === "function") dt(); } catch (e) {}
+    placeGeoMenu();
+  }
+  function bind(){
+    if (!document.body.classList.contains("d096") || !el("dq") || bind.done) return;
+    bind.done = 1;
+    placeBars();
+    paintClosed();
+
+    const inst = el("instLbl");
+    const dq = el("dq");
+    const geo = el("geoLbl");
+    const gqBar = el("gqBar");
+
+    const tapInst = (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#bSearch, #bInst, #bBack")) return;
+      openInst();
+    };
+    inst.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      tapInst(ev);
+    });
+    inst.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (document.activeElement !== dq) openInst();
+    }, true);
+    el("th1") && el("th1").addEventListener("pointerdown", (ev) => { ev.preventDefault(); openInst(); });
+
+    dq.addEventListener("focus", () => {
+      if (dq.value.trim()) {
+        inst.classList.add("typing");
+        return;
+      }
+      if (!inst.classList.contains("typing") || !document.body.classList.contains("fltfs")) openInst();
+    });
+    dq.addEventListener("input", () => { instPicked = 0; });
+    dq.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") { ev.preventDefault(); dq.value = ""; dq.blur(); }
+    });
+    dq.addEventListener("blur", () => { setTimeout(closeInstIfEmpty, 140); });
+
+    const tapGeo = (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("#bInst, #gqBar")) return;
+      openGeo();
+    };
+    geo.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      if (ev.target === gqBar) return;
+      tapGeo(ev);
+    });
+    geo.addEventListener("click", (ev) => {
+      if (ev.target === gqBar) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (document.activeElement !== gqBar) openGeo();
+    });
+    el("th2") && el("th2").addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openGeo();
+    }, true);
+    el("th2") && el("th2").addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openGeo();
+    }, true);
+
+    gqBar.addEventListener("focus", () => { if (!geoOpen) openGeo(); });
+    gqBar.addEventListener("input", () => { geoPicked = 0; syncGeoQuery(); });
+    gqBar.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") { ev.preventDefault(); gqBar.value = ""; gqBar.blur(); return; }
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        const row = document.querySelector("#geoMenu .mi.act, #geoMenu .mi, #geofsList .mi");
+        if (row && row.dataset.k && typeof Et === "function") {
+          geoPicked = 1;
+          Et(row.dataset.k);
+          geoOpen = 0;
+          document.body.classList.remove("udx-inline-geo");
+          gqBar.blur();
+          setTimeout(paintClosed, 40);
+        }
+      }
+    });
+    gqBar.addEventListener("blur", () => { setTimeout(closeGeoIfEmpty, 160); });
+
+    document.addEventListener("pointerdown", (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (geoOpen && t.closest("#geoMenu .mi, #geofsList .mi")) geoPicked = 1;
+      if (document.body.classList.contains("udx-inline-inst") && t.closest("#list li[data-id], #catMenu .mi, #locList .lrow")) instPicked = 1;
+    }, true);
+    document.addEventListener("click", (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest("#geoMenu .mi, #geofsList .mi")) {
+        geoPicked = 1;
+        geoOpen = 0;
+        document.body.classList.remove("udx-inline-geo");
+        setTimeout(paintClosed, 60);
+      }
+      if (t.closest("#list li[data-id], #catMenu .mi")) {
+        instPicked = 1;
+        setTimeout(paintClosed, 60);
+      }
+    }, true);
+
+    const obs = new MutationObserver(() => {
+      if (syncing) return;
+      paintClosed();
+    });
+    const sum = el("instSum");
+    if (sum) obs.observe(sum, { childList: true, characterData: true, subtree: true });
+    const gq = el("gq");
+    if (gq) obs.observe(gq, { attributes: true, attributeFilter: ["placeholder"] });
+    addEventListener("resize", () => { if (geoOpen) placeGeoMenu(); });
+    setInterval(() => { if (!syncing) paintClosed(); }, 800);
+  }
+
+  const arm = () => {
+    if (document.body && document.body.classList.contains("d096") && el("dq") && el("barSearch")) bind();
+    else setTimeout(arm, 30);
+  };
+  arm();
+})();
+
 })();
 /*udx-ins094*/(()=>{"use strict";if(window.udxIns)return;window.udxIns=1;const s=document,r=t=>s.getElementById(t),d={prof:'<path d="M12 11.7a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM5.6 19.5c.2-3.4 2.8-5.3 6.4-5.3s6.2 1.9 6.4 5.3c.05.55-.4.95-.95.95H6.55c-.55 0-1-.4-.95-.95z"/>',dir:'<path d="M16.3 10a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM14.7 11.2c1.9.1 3.5 1.2 3.9 3.5.1.55-.3 1-.85 1h-4.3c.25-.85.15-1.8-.35-2.55.55-.85 1.15-1.4 1.6-1.95z"/><path d="M8.5 11.8a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM3.2 18.8c.2-3.15 2.3-4.9 5.3-4.9s5.1 1.75 5.3 4.9c.05.5-.35.95-.85.95H4.05c-.5 0-.9-.45-.85-.95z"/>',saved:'<path d="M12 3.1 14.55 8.3l5.75.75-4.2 3.95 1.1 5.65L12 16.15 6.8 18.65l1.1-5.65-4.2-3.95 5.75-.75L12 3.1z"/>',news:'<path fill-rule="evenodd" d="M6 4.2h11.6c.9 0 1.6.7 1.6 1.6v10.4c0 1.45-1.15 2.6-2.6 2.6H7.2C5.35 18.8 4 17.4 4 15.55V5.7c0-.83.67-1.5 1.5-1.5H6zm1.35 2.5h8.5v2.15h-8.5V6.7zm0 3.35h3.55v1.2H7.35v-1.2zm4.55 0h3.95v1.2h-3.95v-1.2zm-4.55 2.3h3.55v1.2H7.35v-1.2zm4.55 0h3.95v1.2h-3.95v-1.2z"/>',dex:'<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 12.6 6.5 6.7 11.4 5.6 13.1 12.6"/><path d="M11.3 12.6 12.7 4.5 17.9 5.9 16.5 12.6"/><path d="M5 13h14a1.2 1.2 0 0 1 1.2 1.2V19a1.2 1.2 0 0 1-1.2 1.2H5A1.2 1.2 0 0 1 3.8 19v-4.8A1.2 1.2 0 0 1 5 13z"/><path d="M9.8 16.7h4.4"/></g>'},o=r("navTabs");if(o){o.classList.add("v3"),o.setAttribute("aria-label","Main");for(const t of o.querySelectorAll("button.nt")){const e=d[t.dataset.tab];if(!e||t.querySelector("svg"))continue;const n=t.textContent.trim();t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${e}</svg><span>${n}</span>`}}const i=navigator.standalone===!0||window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;s.documentElement.classList.toggle("standalone",!!i);const a={view:"dex",q:"",dex:"",office:"",topic:"",gs:"",gc:"",gd:"",open:"",area:-1},l=t=>{const e=/#s=([A-Za-z0-9_-]+)/.exec(t||"");if(!e)return{...a};try{return{...a,...JSON.parse(decodeURIComponent(escape(atob(e[1].replace(/-/g,"+").replace(/_/g,"/")))))}}catch{return{...a}}},p=t=>{const e={};for(const n of Object.keys(a))t[n]!==void 0&&t[n]!==a[n]&&(e[n]=t[n]);return Object.keys(e).length?"#s="+btoa(unescape(encodeURIComponent(JSON.stringify(e)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):""},h=()=>{const t=l(location.hash),e=/^\/p\/([^/]+)$/.exec(decodeURIComponent(location.pathname));return e&&/^postal:/i.test(e[1])&&(t.open=e[1],t.area=-1),t},u=t=>{const e={...a,...t};try{History.prototype.pushState.call(history,null,"","/"+(new URLSearchParams(location.search).get("embed")==="1"?"?embed=1":"")+p(e))}catch{return}try{window.dispatchEvent(new PopStateEvent("popstate",{state:null}))}catch{}const n=r("navDir");n&&!n.classList.contains("on")&&n.click();const c=r("panel");c&&(c.scrollTop=0)};s.addEventListener("click",t=>{const e=t.target&&t.target.closest?t.target.closest("[data-go]"):null;if(e){t.preventDefault();try{const n=JSON.parse(e.dataset.go),c=e.closest("#pIns")?{}:h();u({...c,area:-1,open:"",...n})}catch{}}})})();
