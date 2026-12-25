@@ -174,9 +174,9 @@ try {
     assert.equal(focused.pressed, "true", width + " institution button");
     assert.equal(focused.menuHidden, true, width + " category menu stayed open after Companies");
     assert.equal(genericMenu(focused), false, width + " generic category menu is showing");
-    assert.equal(focused.cat.hidden, false, width + " category row is hidden");
+    const focusedStack = await evaluate(`[...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim())`);
+    assert.deepEqual(focusedStack.slice(0, 2), ["All", "Companies"], width + " companies stack " + JSON.stringify(focusedStack));
     assert.equal(focused.geo.hidden, false, width + " institution row is hidden");
-    assert.ok(focused.cat.top < focused.geo.top, width + " category row is not above the institution field");
     assert.equal(focused.bottom.hidden, false, width + " geography bar is hidden");
     assert.ok(focused.n > 0, width + " institution list is empty");
     assert.ok(focused.ids.every((id) => id.includes(":")), width + " list is not institutions");
@@ -243,21 +243,20 @@ try {
     await evaluate(`new Promise((res, rej) => {
       const t0 = Date.now();
       const t = setInterval(() => {
-        const sub = document.getElementById("barSub");
-        const on = sub && getComputedStyle(sub).display !== "none";
+        const stack = document.querySelectorAll("#udxInstStack .udx-anc").length;
         const n = document.querySelectorAll("#list li[data-id]").length;
-        if (on && n > 0) { clearInterval(t); res(n); }
-        else if (Date.now() - t0 > 15000) { clearInterval(t); rej(new Error("subsidiary list " + n + " sub " + on)); }
+        if (stack >= 3 && n > 0) { clearInterval(t); res(n); }
+        else if (Date.now() - t0 > 15000) { clearInterval(t); rej(new Error("subsidiary list " + n + " stack " + stack)); }
       }, 50);
     })`);
     const subs = await evaluate(SNAP);
     assert.equal(subs.menuHidden, true, width + " picking a parent opened the category menu");
-    assert.equal(subs.sub.hidden, false, width + " subsidiary row is hidden");
-    assert.ok(subs.geo.top < subs.sub.top, width + " subsidiary row is not under the institution field");
-    assert.ok(subs.cat.top < subs.geo.top, width + " category row left the top");
+    const stack = await evaluate(`[...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim())`);
+    assert.equal(stack[0], "All", width + " parent stack starts at All " + JSON.stringify(stack));
+    assert.ok(stack.length >= 3, width + " parent stack is short " + JSON.stringify(stack));
     assert.ok(subs.n > 0, width + " subsidiary list is empty");
-    assert.ok(subs.ids.every((id) => kidSet.has(id)), width + " list is not this parent's subsidiaries: " + subs.ids.slice(0, 5).join(","));
-    assert.equal(subs.ids.includes(parentId), false, width + " the parent is in the subsidiary list");
+    assert.ok(subs.ids.every((id) => kidSet.has(id) || id === parentId), width + " list is not this parent's subsidiaries: " + subs.ids.slice(0, 5).join(","));
+    assert.equal(subs.ids.includes(parentId), true, width + " parent self row missing");
 
     if (!leaf) throw new Error(width + " no leaf institution in " + focused.ids.slice(0, 8).join(","));
     const leafIsChild = !!udxPar[leaf];
@@ -265,9 +264,10 @@ try {
     await evaluate("new Promise(r => setTimeout(r, 500))");
     const alone = await evaluate(SNAP);
     assert.equal(alone.menuHidden, true, width + " a leaf opened the category menu");
+    const leafStack = await evaluate(`[...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim())`);
+    assert.equal(leafStack[0], "All", width + " leaf stack starts at All " + JSON.stringify(leafStack));
     if (leafIsChild) {
-      assert.equal(alone.sub.hidden, false, width + " the picked subsidiary left the child row");
-      assert.notEqual(alone.sub.text, "[child or subsidiary]", width + " a leaf subsidiary kept an empty child step");
+      assert.ok(leafStack.length >= 4, width + " leaf subsidiary stack " + JSON.stringify(leafStack));
       assert.equal((kidsOf[leaf] || []).length, 0, width + " leaf has children");
     } else {
       assert.equal(alone.sub.hidden, true, width + " a leaf institution grew a subsidiary row " + leaf);
