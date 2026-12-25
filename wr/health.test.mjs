@@ -14,7 +14,7 @@ const pub = join(dirname(fileURLToPath(import.meta.url)), "../app/public");
 test("build id and dataset come from the shipped files", () => {
   const html = readFileSync(join(pub, "index.html"), "utf8");
   const src = scriptPath(html);
-  assert.equal(src, "/app.dex362.7ebb6e29c184fbf36f0c97ce32e3fee7.js");
+  assert.equal(src, "/app.dex362.77cfc01bc4ba17c164d25463b103b300.js");
   const js = readFileSync(join(pub, src.slice(1)), "utf8");
   const current = readFileSync(join(pub, "current.json"), "utf8");
   assert.equal(buildId(js), "dex362");

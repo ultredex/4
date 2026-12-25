@@ -431,12 +431,12 @@ try {
   expectBtn(sub, 390);
   assert.equal(sub.cat.text, "Companies");
   assert.equal(sub.inst.text, "Kroger");
-  assert.match(sub.sub.text, /child or subsidiary/);
-  const subSlot = await evaluate(`(() => { const th = document.getElementById("thSub"); return { img: !!(th && th.querySelector("img")), svg: !!(th && th.querySelector("svg")) }; })()`);
-  assert.equal(subSlot.img, false, "placeholder child row has a logo");
-  assert.equal(subSlot.svg, false, "placeholder child row has an icon");
-  assert.ok(sub.rows.length > 0, "no subsidiary rows");
+  const krogerStack = await evaluate(`[...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim())`);
+  assert.deepEqual(krogerStack.slice(0, 3), ["All", "Companies", "Kroger"], "kroger stack " + JSON.stringify(krogerStack));
+  assert.ok(sub.rows.some((row) => /^All Kroger locations/.test(row.text)), "parent self row missing " + JSON.stringify(sub.rows));
+  assert.ok(sub.rows.length > 1, "no subsidiary rows");
   for (const row of sub.rows) {
+    if (/^All Kroger locations/.test(row.text)) continue;
     assert.match(row.n, /^\d[\d,]* locations?$/, row.text + " count " + row.n);
     assert.equal(row.dr, true, row.text + " missing chevron");
     assert.equal(/\\bBrand\\b/.test(row.text), false);
@@ -516,8 +516,8 @@ try {
     await sleep(220);
     await evaluate(`document.getElementById("dq").blur()`);
     for (let step = 0; step < 6 && await evaluate(`document.body.classList.contains("fltfs")`); step++) {
-      const header = await evaluate(`(document.getElementById("catBtn").innerText || "").replace(/\\s+/g, " ").trim()`);
-      await evaluate(`document.getElementById("catBtn").click()`);
+      const header = await evaluate(`(document.querySelector("#udxInstStack .udx-anc") || document.getElementById("catBtn")).innerText.replace(/\\s+/g, " ").trim()`);
+      await evaluate(`(() => { const all = document.querySelector('#udxInstStack .udx-anc[data-kind="all"]'); if (all) all.click(); else document.getElementById("catBtn").click(); })()`);
       await sleep(220);
       if (header === "[all]") break;
     }
@@ -536,9 +536,9 @@ try {
     await evaluate(`document.getElementById("dq").blur()`);
     await sleep(80);
     await sleep(150);
-    const header = await evaluate(`(document.getElementById("catBtn").innerText || "").replace(/\\s+/g, " ").trim()`);
-    assert.equal(header, "[all]", entry + " " + width + " header " + header);
-    await evaluate(`document.getElementById("catBtn").click()`);
+    const header = await evaluate(`((document.querySelector("#udxInstStack .udx-anc") || document.getElementById("catBtn")).innerText || "").replace(/\\s+/g, " ").trim()`);
+    assert.equal(header === "[all]" || header === "All", true, entry + " " + width + " header " + header);
+    await evaluate(`(() => { const all = document.querySelector('#udxInstStack .udx-anc[data-kind="all"]'); if (all) all.click(); else document.getElementById("catBtn").click(); })()`);
     await sleep(350);
     const painted = await evaluate(PAINTED);
     assertVisibleAll(painted, entry + " " + width);
