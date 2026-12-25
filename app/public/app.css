@@ -1689,7 +1689,7 @@ html:not(.udx-embed) body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
    copied. */
 html.udx-embed.udx-embed-slot body.d096 #barBottom,
 html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
-  bottom: calc(var(--sab) + 4px) !important;
+  bottom: var(--sab) !important;
 }
 html.udx-embed.udx-embed-slot body.d096.d096 #rail2,
 html.udx-embed.udx-embed-slot body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
@@ -1947,7 +1947,7 @@ html:not(.udx-embed) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srch
 }
 html.udx-embed.udx-embed-slot body.d096 #barBottom,
 html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
-  bottom: 4px !important;
+  bottom: 0 !important;
 }
 html.udx-embed:not(.udx-embed-slot) body.d096 #barBottom,
 html.udx-embed:not(.udx-embed-slot) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
@@ -2172,4 +2172,37 @@ html body.d096.fltfs.udx-inst-stack:not(.udx-inline-inst) #barGeo {
 }
 html body.d096.fltfs.udx-inst-stack.udx-inline-inst #barSearch {
   display: flex !important;
+}
+
+/* ge0r9x: Directory location menu matches the Vote tab location list.
+   Vote's open location list is an edge-to-edge white sheet: square corners,
+   no drop shadow, no outer padding, 48px rows, 15px names. The Directory
+   place menu under the second-row Geo bar was a rounded 14px card with a
+   drop shadow, 6px padding, and 52px / 16px rows. */
+html body.d096.udx-inline-geo #barBottom #geoMenu,
+html body.d096.udx-inline-geo #geoMenu {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-top: 1px solid #e7e5e4 !important;
+  bottom: 50px !important;
+  max-height: none !important;
+}
+html body.d096 #geoMenu .mi,
+html body.d096 #geofs li,
+html body.d096 #geofs li.mi,
+html body.d096 #geofs .gsel {
+  min-height: 48px !important;
+  font-size: 15px !important;
+}
+html body.d096 #geoMenu .mi .nm,
+html body.d096 #geofs li .nm,
+html body.d096 #geofs .gsel .nm {
+  font-size: 15px !important;
+}
+
+/* ge0r9x: Directory Bubbles button sits on Vote's 8px right rail inset
+   (the injected circle token put it at 10px, 2px left of Vote). */
+html body.d096 #dexLyr {
+  right: calc(8px + var(--sar, 0px)) !important;
 }
