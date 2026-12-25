@@ -18,10 +18,10 @@ const html = readFileSync(join(pub, "index.html"), "utf8");
 const require = createRequire(join(here, "../qa/package.json"));
 const { chromium, webkit } = require("playwright");
 
-assert.match(app, /Qo="dex352"/);
-assert.match(html, /<!-- dex352 -->/);
+assert.match(app, /Qo="dex362"/);
+assert.match(html, /<!-- dex362 -->/);
 assert.match(html, /<title>Ultredex<\/title>/);
-assert.equal(readFileSync(join(pub, "app.dex352.52175c86cec01ef44d89954a23e416c5.js")).includes('Qo="dex352"'), true);
+assert.equal(readFileSync(join(pub, "app.dex362.49b9b2bc635774e928516e5bd1d638e4.js")).includes('Qo="dex362"'), true);
 assert.equal(app.split("function udxSavedHold(").length - 1, 1, "one hold function");
 assert.equal(app.includes("function udxHoldArm("), false, "no second hold function");
 const holdFn = app.slice(app.indexOf("function udxSavedHold()"), app.indexOf("\nudxSavedHold();"));

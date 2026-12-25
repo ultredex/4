@@ -1,4 +1,4 @@
-// dex352: unisearch understands nearest / within questions.
+// dex362: unisearch understands nearest / within questions.
 // Plain "marriott" still lists the Marriott brands. "nearest marriott hotel"
 // lists Marriott locations. "all of the courtyard hotels within an area"
 // lists Courtyard locations inside the current geo area.
@@ -15,8 +15,8 @@ const html = readFileSync(join(here, "../public/index.html"), "utf8");
 assert.match(app, /function udxParsePlaceQuery\(/);
 assert.match(app, /function udxGeminiAssist\(/);
 assert.match(app, /\/api\/unisearch-assist/);
-assert.match(html, /<!-- dex352 -->/);
-assert.match(app, /Qo="dex352"/);
+assert.match(html, /<!-- dex362 -->/);
+assert.match(app, /Qo="dex362"/);
 
 const parseStart = app.indexOf("function udxPlaceNorm(");
 const parseEnd = app.indexOf("function udxPlaceKey(");

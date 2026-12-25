@@ -1,4 +1,4 @@
-// dex352: ?embed=1 inside Ultrevote's Directory slot matches the Vote tab.
+// dex362: ?embed=1 inside Ultrevote's Directory slot matches the Vote tab.
 // The slot frame is calc(100vh - 48px): mobile 796, desktop 852. Boundaries
 // closed and open sit at mobile y=692 and desktop y=748. Place bar top is
 // mobile 742 and desktop 798, height 50. Globe is mobile y=743 and desktop
@@ -18,8 +18,8 @@ const app = readFileSync(join(here, "../public/app.js"), "utf8");
 const html = readFileSync(join(here, "../public/index.html"), "utf8");
 const css = readFileSync(join(here, "../public/app.css"), "utf8");
 
-assert.match(app, /Qo="dex352"/);
-assert.match(html, /<!-- dex352 -->/);
+assert.match(app, /Qo="dex362"/);
+assert.match(html, /<!-- dex362 -->/);
 assert.match(html, /udx-embed-slot/);
 assert.match(css, /\/\* dex345: \?embed=1 inside Ultrevote's Directory slot matches the Vote tab\./);
 assert.match(css, /html\.udx-embed\.udx-embed-slot body\.d096 #barBottom,\nhtml\.udx-embed\.udx-embed-slot body\.d096\.listv\.sheeton:not\(\.locopen\):not\(\.fltfs\):not\(\.srchfs\):not\(\.geofs\) #barBottom \{\n  bottom: calc\(var\(--sab\) \+ 4px\) !important;/);
@@ -100,7 +100,7 @@ function assertVote(snap, view, label, slot) {
   const wantLyrY = wantBarY - 50;
   const wantX = view.w === 390 ? 334 : 1384;
   assert.equal(snap.search.x, wantX, label + " search x " + JSON.stringify(snap.search));
-  assert.equal(snap.search.y, 4, label + " search y " + JSON.stringify(snap.search));
+  assert.equal(snap.search.y, 0, label + " search y " + JSON.stringify(snap.search));
   assert.equal(snap.inst.y, 57, label + " second-row y " + JSON.stringify(snap.inst));
   assert.equal(snap.lyr.x, wantX, label + " Boundaries x " + JSON.stringify(snap.lyr));
   assert.equal(snap.lyr.y, wantLyrY, label + " Boundaries y " + JSON.stringify(snap.lyr));
@@ -112,12 +112,12 @@ function assertVote(snap, view, label, slot) {
   if (slot) {
     assert.equal(snap.slot, true, label + " slot class");
     assert.equal(snap.vh, view.h - 48, label + " slot frame height " + snap.vh);
-    assert.equal(snap.bottom.bottom, snap.vh - 4, label + " 4px strip in the Directory slot " + JSON.stringify(snap.bottom));
+    assert.equal(snap.bottom.bottom, snap.vh - 4, label + " Directory slot geo bar keeps Vote's 4px gap above the iframe floor " + JSON.stringify(snap.bottom));
   } else if (snap.embed) {
     assert.equal(snap.slot, false, label + " full-height embed is not the Directory slot");
     assert.equal(snap.bottom.bottom, view.h, label + " full-height embed seats the bar on the page floor " + JSON.stringify(snap.bottom));
   } else {
-    assert.equal(snap.bottom.bottom, view.h - 52, label + " standalone keeps the 52px strip " + JSON.stringify(snap.bottom));
+    assert.equal(snap.bottom.bottom, view.h - 52, label + " standalone geo bar keeps Vote's 4px gap above the nav " + JSON.stringify(snap.bottom));
   }
   assert.equal(snap.sil, true, label + " bottom Geo field keeps the geographic silhouette");
   assert.match(snap.fill, /^rgb\((\d+), (\d+), (\d+)\)$/, label + " silhouette fill " + snap.fill);
@@ -175,7 +175,7 @@ try {
       }
     }
   }
-  console.log("dex352 embed Directory slot vote align ok");
+  console.log("dex362 embed Directory slot vote align ok");
 } finally {
   await browser.close();
   await server.close();

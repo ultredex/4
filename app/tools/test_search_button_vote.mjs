@@ -1,4 +1,4 @@
-// dex352: Directory top-row search button matches the v4 Vote tab.
+// dex362: Directory top-row search button matches the v4 Vote tab.
 // Vote's visible search button sits at y=4, 48x48, 8px from the right,
 // with a 22px icon. Standalone and ?embed=1 both use that slot on mobile
 // and desktop. Second row stays. Place bar and globe now use the Vote slot.
@@ -14,10 +14,10 @@ const app = readFileSync(join(here, "../public/app.js"), "utf8");
 const html = readFileSync(join(here, "../public/index.html"), "utf8");
 const css = readFileSync(join(here, "../public/app.css"), "utf8");
 
-assert.match(app, /Qo="dex352"/);
-assert.match(html, /<!-- dex352 -->/);
+assert.match(app, /Qo="dex362"/);
+assert.match(html, /<!-- dex362 -->/);
 assert.match(css, /\/\* dex342: Directory top-row search button matches the v4 Vote tab\./);
-assert.match(css, /html body\.d096 #barSearch > #bSearch \{\n  position: relative !important;\n  top: 4px !important;\n  margin-top: 0 !important;\n  align-self: flex-start !important;/);
+assert.match(css, /html body\.d096 #barSearch > #bSearch \{\n  position: relative !important;\n  top: 0 !important;\n  margin-top: 0 !important;\n  align-self: flex-start !important;/);
 assert.match(css, /html body\.d096 #barSearch > #bSearch svg \{\n  width: 22px !important;\n  height: 22px !important;\n  max-width: 22px !important;\n  max-height: 22px !important;/);
 
 const MEASURE = `(() => {
@@ -68,7 +68,7 @@ async function waitReady(page) {
 function assertSearch(snap, view, embed, label) {
   const wantX = view.w === 390 ? 334 : 1384;
   assert.equal(snap.search.x, wantX, label + " search x " + JSON.stringify(snap.search));
-  assert.equal(snap.search.y, 4, label + " search y " + JSON.stringify(snap.search));
+  assert.equal(snap.search.y, 0, label + " search y " + JSON.stringify(snap.search));
   assert.equal(snap.search.w, 48, label + " search w " + JSON.stringify(snap.search));
   assert.equal(snap.search.h, 48, label + " search h " + JSON.stringify(snap.search));
   assert.equal(snap.search.inset, 8, label + " search inset " + JSON.stringify(snap.search));
@@ -110,7 +110,7 @@ try {
       }
     }
   }
-  console.log("dex352 search button vote align ok");
+  console.log("dex362 search button vote align ok");
 } finally {
   await browser.close();
   await server.close();
