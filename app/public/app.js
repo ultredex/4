@@ -2507,3 +2507,173 @@ udxEmbedDqSync();
 
 })();
 /*udx-ins094*/(()=>{"use strict";if(window.udxIns)return;window.udxIns=1;const s=document,r=t=>s.getElementById(t),d={prof:'<path d="M12 11.7a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM5.6 19.5c.2-3.4 2.8-5.3 6.4-5.3s6.2 1.9 6.4 5.3c.05.55-.4.95-.95.95H6.55c-.55 0-1-.4-.95-.95z"/>',dir:'<path d="M16.3 10a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM14.7 11.2c1.9.1 3.5 1.2 3.9 3.5.1.55-.3 1-.85 1h-4.3c.25-.85.15-1.8-.35-2.55.55-.85 1.15-1.4 1.6-1.95z"/><path d="M8.5 11.8a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM3.2 18.8c.2-3.15 2.3-4.9 5.3-4.9s5.1 1.75 5.3 4.9c.05.5-.35.95-.85.95H4.05c-.5 0-.9-.45-.85-.95z"/>',saved:'<path d="M12 3.1 14.55 8.3l5.75.75-4.2 3.95 1.1 5.65L12 16.15 6.8 18.65l1.1-5.65-4.2-3.95 5.75-.75L12 3.1z"/>',news:'<path fill-rule="evenodd" d="M6 4.2h11.6c.9 0 1.6.7 1.6 1.6v10.4c0 1.45-1.15 2.6-2.6 2.6H7.2C5.35 18.8 4 17.4 4 15.55V5.7c0-.83.67-1.5 1.5-1.5H6zm1.35 2.5h8.5v2.15h-8.5V6.7zm0 3.35h3.55v1.2H7.35v-1.2zm4.55 0h3.95v1.2h-3.95v-1.2zm-4.55 2.3h3.55v1.2H7.35v-1.2zm4.55 0h3.95v1.2h-3.95v-1.2z"/>',dex:'<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 12.6 6.5 6.7 11.4 5.6 13.1 12.6"/><path d="M11.3 12.6 12.7 4.5 17.9 5.9 16.5 12.6"/><path d="M5 13h14a1.2 1.2 0 0 1 1.2 1.2V19a1.2 1.2 0 0 1-1.2 1.2H5A1.2 1.2 0 0 1 3.8 19v-4.8A1.2 1.2 0 0 1 5 13z"/><path d="M9.8 16.7h4.4"/></g>'},o=r("navTabs");if(o){o.classList.add("v3"),o.setAttribute("aria-label","Main");for(const t of o.querySelectorAll("button.nt")){const e=d[t.dataset.tab];if(!e||t.querySelector("svg"))continue;const n=t.textContent.trim();t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${e}</svg><span>${n}</span>`}}const i=navigator.standalone===!0||window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;s.documentElement.classList.toggle("standalone",!!i);const a={view:"dex",q:"",dex:"",office:"",topic:"",gs:"",gc:"",gd:"",open:"",area:-1},l=t=>{const e=/#s=([A-Za-z0-9_-]+)/.exec(t||"");if(!e)return{...a};try{return{...a,...JSON.parse(decodeURIComponent(escape(atob(e[1].replace(/-/g,"+").replace(/_/g,"/")))))}}catch{return{...a}}},p=t=>{const e={};for(const n of Object.keys(a))t[n]!==void 0&&t[n]!==a[n]&&(e[n]=t[n]);return Object.keys(e).length?"#s="+btoa(unescape(encodeURIComponent(JSON.stringify(e)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):""},h=()=>{const t=l(location.hash),e=/^\/p\/([^/]+)$/.exec(decodeURIComponent(location.pathname));return e&&/^postal:/i.test(e[1])&&(t.open=e[1],t.area=-1),t},u=t=>{const e={...a,...t};try{History.prototype.pushState.call(history,null,"","/"+(new URLSearchParams(location.search).get("embed")==="1"?"?embed=1"+(new URLSearchParams(location.search).get("rail")==="v5"?"&rail=v5":""):"")+p(e))}catch{return}try{window.dispatchEvent(new PopStateEvent("popstate",{state:null}))}catch{}const n=r("navDir");n&&!n.classList.contains("on")&&n.click();const c=r("panel");c&&(c.scrollTop=0)};s.addEventListener("click",t=>{const e=t.target&&t.target.closest?t.target.closest("[data-go]"):null;if(e){t.preventDefault();try{const n=JSON.parse(e.dataset.go),c=e.closest("#pIns")?{}:h();u({...c,area:-1,open:"",...n})}catch{}}})})();
+
+/* v5 Directory Yours jump. Loaded only for ?embed=1&rail=v5.
+   v4 frames omit rail=v5, so this file does nothing there. */
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  if (params.get("embed") !== "1" || params.get("rail") !== "v5") return;
+
+  var HIGHLIGHT = "uv5-yours";
+  var STYLE_ID = "uv5YoursListCss";
+  var lastOn = null;
+  var pending = null;
+  var tries = 0;
+
+  var ABBR = {
+    AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
+    CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
+    FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois",
+    IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
+    ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+    MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada",
+    NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York",
+    NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon",
+    PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+    TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia",
+    WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming"
+  };
+
+  function originOk(origin) {
+    if (typeof origin !== "string" || !origin || origin === "null") return false;
+    if (origin === location.origin) return true;
+    var u;
+    try { u = new URL(origin); } catch (e) { return false; }
+    var host = u.hostname;
+    if (u.protocol === "http:" && (host === "127.0.0.1" || host === "localhost")) return true;
+    if (u.protocol !== "https:") return false;
+    if (host === "ultrevote.com" || host.endsWith(".ultrevote.com")) return true;
+    if (host === "ge0r9b.workers.dev" || host.endsWith(".ge0r9b.workers.dev")) return true;
+    return false;
+  }
+
+  function ensureStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = "." + HIGHLIGHT + "{outline:2px solid #111;outline-offset:-2px;background:rgba(0,0,0,.06);}";
+    document.head.appendChild(style);
+  }
+
+  function listRoot() {
+    return document.getElementById("panel") || document.getElementById("listView") || document.getElementById("list");
+  }
+
+  function rows() {
+    return Array.prototype.slice.call(document.querySelectorAll("#list li[data-id], #list li, #listView .lvrow"));
+  }
+
+  function clearHighlight() {
+    document.querySelectorAll("." + HIGHLIGHT).forEach(function (node) {
+      node.classList.remove(HIGHLIGHT);
+    });
+  }
+
+  function textOf(row) {
+    return String(row.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function rowMatches(row, own) {
+    var text = textOf(row);
+    var id = String(row.getAttribute("data-id") || "");
+    var hay = (text + " " + id).toLowerCase();
+    if (own.person && hay.indexOf(String(own.person).toLowerCase()) >= 0) return true;
+    var state = own.state ? String(own.state) : "";
+    var abbr = own.stateAbbr ? String(own.stateAbbr) : "";
+    if (!state && abbr && ABBR[abbr]) state = ABBR[abbr];
+    if (own.district && (state || abbr)) {
+      var padded = String(own.district).padStart(2, "0");
+      var bare = String(+padded);
+      var districtHit =
+        hay.indexOf((abbr + "-" + padded).toLowerCase()) >= 0 ||
+        hay.indexOf((abbr + "-" + bare).toLowerCase()) >= 0 ||
+        hay.indexOf(("district " + padded).toLowerCase()) >= 0 ||
+        hay.indexOf(("district " + bare).toLowerCase()) >= 0 ||
+        (padded === "00" && (hay.indexOf("at-large") >= 0 || hay.indexOf("at large") >= 0 || hay.indexOf((abbr + "-al").toLowerCase()) >= 0));
+      var stateHit = !state || hay.indexOf(state.toLowerCase()) >= 0 || (abbr && hay.indexOf(abbr.toLowerCase()) >= 0);
+      if (districtHit && stateHit) return true;
+    }
+    if (own.county && hay.indexOf(String(own.county).toLowerCase()) >= 0) {
+      if (!state || hay.indexOf(state.toLowerCase()) >= 0 || hay.indexOf(abbr.toLowerCase()) >= 0) return true;
+    }
+    if (state && (text === state || hay.indexOf(state.toLowerCase()) >= 0)) {
+      if (text === state || text.indexOf(state) === 0) return true;
+      var name = row.querySelector(".nm");
+      if (name && String(name.textContent || "").trim() === state) return true;
+    }
+    if (own.place && hay.indexOf(String(own.place).toLowerCase()) >= 0) return true;
+    return false;
+  }
+
+  function findRow(own) {
+    var list = rows();
+    for (var i = 0; i < list.length; i++) {
+      if (rowMatches(list[i], own)) return list[i];
+    }
+    return null;
+  }
+
+  function rowInView(row) {
+    var root = listRoot();
+    if (!root) return false;
+    var box = row.getBoundingClientRect();
+    var view = root.getBoundingClientRect();
+    return box.height > 8 && box.bottom > view.top + 4 && box.top < view.bottom - 4;
+  }
+
+  function reveal(row) {
+    row.classList.add(HIGHLIGHT);
+    var root = listRoot();
+    if (root) {
+      var box = row.getBoundingClientRect();
+      var view = root.getBoundingClientRect();
+      root.scrollTop += box.top - view.top - Math.max(0, (view.height - box.height) / 2);
+    }
+    try { row.scrollIntoView({ block: "center", inline: "nearest" }); } catch (e) {}
+  }
+
+  function apply(own, on) {
+    ensureStyle();
+    var root = listRoot();
+    if (!on || !own) {
+      clearHighlight();
+      if (lastOn !== false && root) root.scrollTop = 0;
+      lastOn = false;
+      pending = null;
+      return;
+    }
+    var row = findRow(own);
+    if (!row) {
+      pending = own;
+      if (tries < 20) {
+        tries += 1;
+        setTimeout(function () { if (pending === own) apply(own, true); }, 250);
+      }
+      return;
+    }
+    tries = 0;
+    pending = own;
+    if (row.classList.contains(HIGHLIGHT) && rowInView(row) && lastOn === true) return;
+    clearHighlight();
+    reveal(row);
+    lastOn = true;
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!originOk(event.origin)) return;
+    var data = event.data;
+    if (!data || data.v !== 1 || data.type !== "uv5-yours" || !data.payload) return;
+    tries = 0;
+    apply(data.payload, data.payload.on === true);
+  });
+
+  if (typeof MutationObserver === "function") {
+    var list = document.getElementById("list") || document.getElementById("listView");
+    if (list) {
+      new MutationObserver(function () {
+        if (pending) apply(pending, true);
+      }).observe(list, { childList: true, subtree: true });
+    }
+  }
+})();
