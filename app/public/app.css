@@ -1689,7 +1689,7 @@ html:not(.udx-embed) body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
    copied. */
 html.udx-embed.udx-embed-slot body.d096 #barBottom,
 html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
-  bottom: var(--sab) !important;
+  bottom: calc(var(--sab) + 4px) !important;
 }
 html.udx-embed.udx-embed-slot body.d096.d096 #rail2,
 html.udx-embed.udx-embed-slot body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
@@ -1947,7 +1947,7 @@ html:not(.udx-embed) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srch
 }
 html.udx-embed.udx-embed-slot body.d096 #barBottom,
 html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
-  bottom: 0 !important;
+  bottom: 4px !important;
 }
 html.udx-embed:not(.udx-embed-slot) body.d096 #barBottom,
 html.udx-embed:not(.udx-embed-slot) body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
@@ -2205,4 +2205,84 @@ html body.d096 #geofs .gsel .nm {
    (the injected circle token put it at 10px, 2px left of Vote). */
 html body.d096 #dexLyr {
   right: calc(8px + var(--sar, 0px)) !important;
+}
+
+/* ge0r9x: Directory bottom place bar sits where the v4 Vote tab puts it.
+   Vote's bar top is y=742 mobile / 698 desktop, 4px above the bottom nav.
+   The slot and full-height embed rules had seated it on the iframe floor,
+   which dropped the bar, the field, and the globe 4px. */
+html.udx-embed.udx-embed-slot body.d096 #barBottom,
+html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
+  bottom: 4px !important;
+}
+html.udx-embed body.d096 #barBottom {
+  border-top: 1px solid rgba(0, 0, 0, .08) !important;
+}
+
+/* ge0r9x: open Directory location menu matches Vote's full-screen location list.
+   Vote hides its second row and the top-left label, and the list runs from
+   under the top bar down to the bottom place bar, anchored at the bottom
+   (United States last, states rising above it). */
+html body.d096.udx-inline-geo #barGeo {
+  display: none !important;
+}
+html body.d096.udx-inline-geo #barSearch > #th1,
+html body.d096.udx-inline-geo #barSearch > #instLbl {
+  visibility: hidden !important;
+}
+html body.d096.udx-inline-geo #barBottom #geoMenu,
+html body.d096.udx-inline-geo #geoMenu {
+  top: 56px !important;
+  bottom: 54px !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  justify-content: flex-start !important;
+  border-top: 0 !important;
+}
+html body.d096.udx-inline-geo #geoMenu[hidden] {
+  display: none !important;
+}
+html body.d096 #geoMenu .mi .oic {
+  margin-right: 10px !important;
+}
+html body.d096 #geoMenu .mi[data-k="us"] .nm {
+  font-weight: 600 !important;
+}
+html body.d096.udx-inline-geo #bInst {
+  display: none !important;
+}
+
+/* ge0r9x: Directory bottom field and globe match the v4 Vote tab boxes.
+   Vote #gq is x=8, 44px tall, 3px below the bar top, ending 8px before the
+   globe; Vote #bGlobe is 1px below the bar top. The taller Directory icon
+   slot and the 1px top hairline had pushed both down. */
+html.udx-embed body.d096 #barBottom > .fieldwrap {
+  position: absolute !important;
+  left: 8px !important;
+  right: 64px !important;
+  top: 2px !important;
+  height: 44px !important;
+  min-width: 0 !important;
+}
+html.udx-embed body.d096 #barBottom #gq {
+  height: 44px !important;
+  min-height: 44px !important;
+  width: 100% !important;
+  padding-left: 44px !important;
+}
+html.udx-embed body.d096 #barBottom #bGlobe {
+  position: absolute !important;
+  right: calc(8px + var(--sar, 0px)) !important;
+  top: 0 !important;
+}
+
+/* ge0r9x: Vote hides the bottom field placeholder while its location list
+   is open (#gq:focus::placeholder). Directory types in the second-row field,
+   so hide the bottom placeholder while the Directory location menu is open. */
+html body.d096.udx-inline-geo #gq::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+html body.d096.udx-inline-geo #geoMenu .mi[data-k="us"] .dr {
+  display: none !important;
 }
