@@ -2286,3 +2286,15 @@ html body.d096.udx-inline-geo #gq::placeholder {
 html body.d096.udx-inline-geo #geoMenu .mi[data-k="us"] .dr {
   display: none !important;
 }
+
+
+/* ge0r9x: Directory globe icon matches the v4 Vote tab and the other rail buttons.
+   body.d096 .v2bar > .rbtn svg sets 26px, and the 60% max only clamps that to
+   about 25.2px. Vote #bGlobe svg is 55% of the 42px content box (23.09px). */
+html body.d096 #barBottom #bGlobe svg {
+  width: 55% !important;
+  height: 55% !important;
+  max-width: 55% !important;
+  max-height: 55% !important;
+  flex: 0 0 auto !important;
+}

@@ -19,13 +19,13 @@ const files = {
     blake3: "41eb27bb2e8fbcf1dbc3eac49cb8b0cc",
   },
   "app.css": {
-    bytes: 128440,
-    sha256: "9cc4bd65e9ae0ddf5a2c8b3b4c5acf9b678aaae3a5025b1189674b7a7c3ce9e8",
-    blake3: "2fbc78b6795aba8546f1283bbe2221fb",
+    bytes: 128865,
+    sha256: "9bce8bf46e3e15d40a90a379e87070728257946e7a1b2edff86c5e7871ce4d81",
+    blake3: "13ff28cd0df50336baa132b848400c0e",
   },
   "index.html": {
     bytes: 7490,
-    sha256: "2b220d926a50d3d3bfb3ba11ea169aa4c463e6c3cc20a3dd35060883d01c2ff9",
+    sha256: "c4231293a05ec261ccb0dd5a6ad72a9d7a661206c9a17c305a78bc8198db0e32",
     blake3: "613460c7d3f09203e912bdfc685fd354",
   },
   "candidates.json": {
@@ -50,9 +50,9 @@ const links = {
     bytes: 434730,
     sha256: "15b0015de8260ce7a2e35d131ac38e35dd0eb784e5a14b7c64d0dcf612781a31",
   },
-  "app.dex361.c62e9b8e7887d0684c14f5c8bb38bbd3.css": {
-    bytes: 95448,
-    sha256: "fae358ab415d1cbf0291525e44fb73d61c6b765e6d86656b3994bc3dd23c283e",
+  "app.dex361.e26e20c370e3ffeb2c6b495593bc7bca.css": {
+    bytes: 95606,
+    sha256: "496a8474c8d2703498d76f05e53926523e56acf9ea6bb7dd1a493600ce6c3249",
   },
 };
 
