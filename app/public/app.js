@@ -2674,9 +2674,16 @@ udxEmbedDqSync();
   if (typeof MutationObserver === "function") {
     var list = document.getElementById("list") || document.getElementById("listView");
     if (list) {
-      new MutationObserver(function () {
-        if (pending) apply(pending, true);
-      }).observe(list, { childList: true, subtree: true });
+      var mo = new MutationObserver(function () {
+        if (pending && lastOn !== false) {
+          var hr = document.querySelector("#list ." + HIGHLIGHT + ", #listView ." + HIGHLIGHT);
+          if (!hr || !rowInView(hr)) apply(pending, true);
+        }
+      });
+      mo.observe(list, { childList: true, subtree: true });
+      var pn = document.getElementById("panel");
+      if (pn) mo.observe(pn, { attributes: true, attributeFilter: ["class", "style"] });
+      mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
   }
 })();
