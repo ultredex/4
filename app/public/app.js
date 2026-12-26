@@ -1382,7 +1382,20 @@ function udxEmbedSaved(){
         if (window.parent.location && window.parent.location.origin === location.origin) parentOrigin = location.origin;
       } catch (e) {}
     }
+    // The v4 shell frames this page with referrerPolicy=no-referrer, so the
+    // parent origin is otherwise unknown until the first inbound message.
+    if (!parentOrigin) {
+      try {
+        const origins = location.ancestorOrigins;
+        if (origins && origins.length && originOk(origins[0])) parentOrigin = origins[0];
+      } catch (e) {}
+    }
     return parentOrigin;
+  }
+  function postReady(){
+    if (!embedOn() || window.parent === window || !bootReady()) return;
+    const hash = canonHash();
+    postParent({ v: 1, type: "ready", payload: { hash, href: location.href } });
   }
   function postParent(msg, origin){
     const target = origin || seedParent();
@@ -1534,6 +1547,7 @@ function udxEmbedSaved(){
     if (!parentOrigin) parentOrigin = ev.origin;
     if (d.type === "getState") {
       reply(ev, { v: 1, type: "state", payload: snap() });
+      postReady();
       return;
     }
     applyRestore(d, ev);
@@ -1596,6 +1610,7 @@ function udxEmbedSaved(){
   }, true);
 
   addEventListener("message", onMsg);
+  addEventListener("hashchange", () => { postReady(); });
   hideViews();
   seedParent();
   const arm = () => {
@@ -1605,8 +1620,10 @@ function udxEmbedSaved(){
       pendingRestore = null;
       applyRestore(wait.d, wait.event);
     }
-    if (bootReady()) coldRestore();
-    else setTimeout(arm, 30);
+    if (bootReady()) {
+      coldRestore();
+      postReady();
+    } else setTimeout(arm, 30);
   };
   arm();
 }

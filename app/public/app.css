@@ -2298,3 +2298,23 @@ html body.d096 #barBottom #bGlobe svg {
   max-height: 55% !important;
   flex: 0 0 auto !important;
 }
+
+/* dex362: match Vote bottom bar height in Directory embed slot (both map and
+   list views) and hide the map heatmap/bubbles legend while list view is open.
+   udxCircleCss sets min-height: 60px on listv #barBottom on mobile, which
+   lifted #barBottom and #bGlobe 10px above Vote; seating #barBottom at 54px
+   with bottom: 0 and padding-bottom: 4px also removes the 4px map sliver
+   below #barBottom while keeping #bGlobe, #gq, and #th3 aligned to Vote. */
+html.udx-embed.udx-embed-slot body.d096 #barBottom,
+html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) #barBottom {
+  height: 54px !important;
+  min-height: 54px !important;
+  bottom: 0 !important;
+  padding-bottom: 4px !important;
+}
+html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):not(.srchfs):not(.geofs) .panel {
+  bottom: 54px !important;
+}
+html body.d096.listv #dexHeatLeg {
+  display: none !important;
+}
