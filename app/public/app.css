@@ -2318,3 +2318,17 @@ html.udx-embed.udx-embed-slot body.d096.listv.sheeton:not(.locopen):not(.fltfs):
 html body.d096.listv #dexHeatLeg {
   display: none !important;
 }
+
+/* dex362: v5 shell asks for the v5 Vote rail with &rail=v5 on the embed URL.
+   v5 Vote puts % above the winning-margin button, and the shell draws the
+   Constituent check between that button and Boundaries, so v5 Vote % sits
+   112px above the v4 Vote % slot. With udx-rail-v5 the Directory dots
+   (#dexLyr) move up by those 112px (slot bottom 112px -> 224px, full-height
+   embed 108px -> 220px) so dots, Capitol, and globe line up with v5 Vote %,
+   Capitol, and globe. Without rail=v5 nothing changes, so v4 stays as is. */
+html.udx-embed.udx-rail-v5.udx-embed-slot body.d096 #dexLyr {
+  bottom: 224px !important;
+}
+html.udx-embed.udx-rail-v5:not(.udx-embed-slot) body.d096 #dexLyr {
+  bottom: 220px !important;
+}
