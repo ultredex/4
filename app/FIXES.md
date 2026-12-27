@@ -117,6 +117,18 @@ The 7 `consolidated_with` links are Jacksonville, Indianapolis (balance), August
 
 **Result.** 158 of 221 brands now show no country: 30 had a foreign first-store country and 128 had "United States". The full list is in `review/udx025-brand-country.csv`, and the counts are in the manifest under `brand_country`. No brand in the subset has a parent relation in our data, so the parent rule changed none of them.
 
+## FIX-009: Directory 7-Eleven search, store list, and location-plan freeze
+
+**Problem.** Searching `711` missed 7-Eleven (`wikidata:Q259340`, `al: []`): `Uo()` keeps the hyphen, the 3-character prefix is `711` rather than `7-e`, and fuzzy match needs 4+ characters. Opening the brand collapsed every town to one location row, and `udxLocPlan()` compared every store pair while renormalizing both city names. `Qt()` / `we()` fell back to `R.find()` over the full Dex, and `#dq` rescanned category counts on every keystroke.
+
+**Fix.** In `app/public/app.js` only. Snapshot JSON is unchanged.
+- `udxSevenAlias()` adds `711`, `7-11`, `7 eleven`, `7eleven`, and `seven eleven` when Dex rows load, so `#q`, `#dq`, the map filter, and the place-question matcher all see them.
+- `udxLocPlan()` normalizes each city once, groups stores by that key, and runs the nearby-spelling check on unique cities only.
+- `udxLocView()` lists every store. `Qu()` keeps the existing row chrome and shows the distinct store label plus the street address.
+- `Qt()` and `we()` use an id map rebuilt when `R` or `Ft` changes. `#dq` debounces the Directory filter by 120 ms (empty clears immediately; Enter searches immediately). `Kn()` caches category counts for the current filter signature.
+
+**Result.** `711` finds 7-Eleven. A brand's location list shows each store in the same town. California's 1,384-store plan stays on the unique-city path.
+
 ## Deploy queue
 
 Each merged PR that needs a deploy gets appended in merge order with its deploy step; remove entries once deployed and verified.
