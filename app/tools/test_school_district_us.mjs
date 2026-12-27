@@ -134,7 +134,12 @@ assert.deepEqual(calls.slice().sort(), many.map((k) => "geo/us-sldl-2024/" + k +
 reset(many);
 sandbox.C.cur = "senate";
 await sandbox.rd();
-assert.deepEqual(calls, ["geo/us-state-2024/us.json.gz"], "state senate still uses the state outline below zoom 7");
+assert.deepEqual(
+  calls.slice().sort(),
+  many.map((k) => "geo/us-sldu-2024/" + k + ".json.gz").sort(),
+  "state senate loads every state senate file below zoom 7",
+);
+assert.equal(draws.length, many.length, "each visible state draws its state senate districts");
 
 reset(["42"]);
 sandbox.i.gs = "42";

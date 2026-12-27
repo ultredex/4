@@ -2,8 +2,8 @@
 // congressional district lines. Ultredex keeps its per-state us-cd-119
 // files, and those files load for every state in view even below zoom 7
 // with 10 or more states on screen. School districts still load. State
-// house now loads us-sldl-2024 the same way. State senate still collapses
-// to the state outline at that view.
+// house now loads us-sldl-2024 the same way. State senate now loads
+// us-sldu-2024 the same way.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,7 +136,12 @@ assert.deepEqual(calls.slice().sort(), many.map((k) => "geo/us-sldl-2024/" + k +
 reset(many);
 sandbox.C.cur = "senate";
 await sandbox.rd();
-assert.deepEqual(calls, ["geo/us-state-2024/us.json.gz"], "state senate still uses the state outline below zoom 7");
+assert.deepEqual(
+  calls.slice().sort(),
+  many.map((k) => "geo/us-sldu-2024/" + k + ".json.gz").sort(),
+  "state senate loads every state senate file below zoom 7",
+);
+assert.equal(draws.length, many.length, "each visible state draws its state senate districts");
 
 reset(["42"]);
 sandbox.i.gs = "42";

@@ -2,8 +2,7 @@
 // state legislative lower-chamber district lines. Ultredex keeps its
 // per-state us-sldl-2024 files, and those files load for every state in
 // view even below zoom 7 with 10 or more states on screen. School
-// districts and US House still load. State senate still collapses to
-// the state outline at that view.
+// districts and US House still load. State senate also loads its districts at that view.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +18,7 @@ const src = app.slice(start, end);
 assert.match(src, /plan!=="us-sldl-2024"/);
 assert.match(src, /plan!=="us-school-unified-2024"/);
 assert.match(src, /plan!=="us-cd-119"/);
-assert.equal(src.includes('plan!=="us-sldu-2024"'), false, "state senate stays on the national state-file swap");
+assert.match(src, /plan!=="us-sldu-2024"/);
 
 const many = ["42", "36", "39", "34", "10", "11", "12", "13", "15", "16", "17", "18"];
 const boxes = Object.fromEntries(many.map((k, i) => [k, [-90 + i, 30, -80 + i, 45]]));
@@ -143,7 +142,12 @@ assert.deepEqual(
 reset(many);
 sandbox.C.cur = "senate";
 await sandbox.rd();
-assert.deepEqual(calls, ["geo/us-state-2024/us.json.gz"], "state senate still uses the state outline below zoom 7");
+assert.deepEqual(
+  calls.slice().sort(),
+  many.map((k) => "geo/us-sldu-2024/" + k + ".json.gz").sort(),
+  "state senate loads every state senate file below zoom 7",
+);
+assert.equal(draws.length, many.length, "each visible state draws its state senate districts");
 
 reset(["42"]);
 sandbox.i.gs = "42";
@@ -152,4 +156,4 @@ sandbox.C.cur = "statehouse";
 await sandbox.rd();
 assert.deepEqual(calls, ["geo/us-sldl-2024/42.json.gz"], "one selected state still loads that state's state house file");
 
-console.log("dex362 State House: US view loads every state house file; school districts and US House still load; state senate keeps the low-zoom state outline");
+console.log("dex362 State House: US view loads every state house file; school districts and US House still load; state senate loads its districts too");
