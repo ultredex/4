@@ -46,6 +46,7 @@ const personKey = (name, city, state) => JSON.stringify([name, city, state]);
 
 function allowedLicense(l) {
   const v = clean(l).toLowerCase();
+  if (v === "cc by 3.0 us") return true;
   if (/^(public domain|pd|pd-usgov(?:-[a-z]+)?|cc0)(?:$|[\s(])/.test(v)) return true;
   return /^cc[ -]by(?:-sa)?(?:\s+\d(?:\.\d)?)?(?:\s+\([^)]*\))?$/.test(v);
 }
