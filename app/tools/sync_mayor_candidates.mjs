@@ -5,7 +5,8 @@
 //   node app/tools/sync_mayor_candidates.mjs --v4 /path/to/v4 --check
 //
 // --v4 accepts a ge0r9b/v4 checkout or its v3/app/public directory.
-// New portraits are included only when data/mayor-photo-review.json records
+// v4's mayor-photos.json takes priority and matches state + city + name.
+// Other new portraits are included only when data/mayor-photo-review.json records
 // the identity, or the member-photos.json entry itself names the mayor's
 // city and state (or has a seat "mayor:<ST>:<city>"). Name-only matches are
 // reported for review and never attached automatically.
@@ -108,11 +109,69 @@ function explicitMatch(id, m, p) {
   return false;
 }
 
+// Same name folding as v4's app/src/votes/mayor-photos.ts.
+function foldMayorName(name) {
+  return String(name || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[''\x60]/g, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .replace(/\b(jr|sr|ii|iii|iv|v)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+const scopedKey = (state, city, name) => JSON.stringify([clean(state).toUpperCase(), clean(city).toLowerCase(), foldMayorName(name)]);
+const scoped = new Map();
+const scopedPath = join(source, "mayor-photos.json");
+if (existsSync(scopedPath)) {
+  const data = read(scopedPath);
+  if (!data || !Array.isArray(data.portraits)) throw new Error("mayor-photos.json must contain a portraits array");
+  for (const m of data.portraits) {
+    if (!m || !clean(m.state) || !clean(m.city) || !Array.isArray(m.names) || !m.names.length || !m.photo_url)
+      throw new Error("invalid scoped mayor portrait: " + JSON.stringify(m?.id ?? null));
+    const url = m.photo_url;
+    if (typeof url !== "string" || /[\s"'<>]/.test(url) || url.includes("..") || /ballotpedia/i.test(url) ||
+        !((url.startsWith("/") && !url.startsWith("//")) || /^https:\/\//.test(url)))
+      throw new Error("unsupported scoped mayor photo URL: " + url);
+    if (url.startsWith("/")) safeLocal(source, url);
+    for (const name of m.names) {
+      if (!foldMayorName(name)) throw new Error("empty name in scoped mayor portrait " + m.id);
+      const k = scopedKey(m.state, m.city, name);
+      if (!scoped.has(k)) scoped.set(k, []);
+      const list = scoped.get(k);
+      if (!list.includes(m)) list.push(m);
+    }
+  }
+}
+
 const needsReview = [];
 function choose(p) {
   const key = personKey(p.name, p.city, p.state);
   const bad = blocked.get(key);
   const label = clean(p.name) + " (" + p.city + ", " + p.state + ")";
+  const matches = scoped.get(scopedKey(p.state, p.city, p.name)) || [];
+  if (matches.length) {
+    if (matches.length > 1) {
+      needsReview.push(label + ": multiple scoped mayor photos");
+      return null;
+    }
+    const m = matches[0];
+    if (bad && (m.id === bad.member || m.photo_url === bad.photo_url)) {
+      needsReview.push(label + ": blocked wrong-person photo");
+      return null;
+    }
+    if (!allowedLicense(m.license)) {
+      needsReview.push(label + ": license not allowed (" + (m.license || "none") + ")");
+      return null;
+    }
+    if (!clean(m.credit_line) || !/^https:\/\//.test(clean(m.source_url))) {
+      needsReview.push(label + ": photo credit or source missing");
+      return null;
+    }
+    return { member: null, scoped: true, m };
+  }
   const candidates = [];
   for (const [id, m] of Object.entries(members)) {
     if (!m || typeof m !== "object" || !m.photo_url) continue;
@@ -182,6 +241,7 @@ async function getPhoto(chosen) {
       local = url;
       const p = safeLocal(source, url);
       if (existsSync(p)) body = readFileSync(p);
+      else if (chosen.scoped) throw new Error("scoped mayor photo missing locally: " + url);
       urls = [V4_HOST + url];
     } else if (/^https:\/\//.test(url)) {
       urls = [url];
@@ -277,7 +337,17 @@ for (let i = 0; i < sorted.length; i++) {
     row.photo_sha256 = hit.sha;
     files[url] = hit.pin;
     const mirror = "https://ultredex-v4a.ge0r9b.workers.dev/img/cand/" + hit.sha + "." + hit.ext;
-    sources[url] = { ...(hit.local ? { path: hit.local } : {}), urls: [...new Set([...hit.urls, mirror])] };
+    if (!sources[url]) sources[url] = { ...(hit.local ? { path: hit.local } : {}), urls: [...new Set([...hit.urls, mirror])] };
+    if (c.scoped) {
+      row.source_url = clean(c.m.source_url);
+      row.license = clean(c.m.license);
+      row.credit_line = clean(c.m.credit_line);
+      const attribution = {
+        state: p.state, city: p.city, name: clean(p.name),
+        source_url: row.source_url, license: row.license, credit_line: row.credit_line,
+      };
+      (sources[url].attribution ||= []).push(attribution);
+    }
     bodies.set(hit.sha + "." + hit.ext, hit.body);
   }
   rows.push(row);

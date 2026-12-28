@@ -195,6 +195,9 @@ function loadMayorPins(dir, man) {
     const src = sources[url];
     if (!src || !Array.isArray(src.urls) || !src.urls.length || src.urls.some((u) => typeof u !== "string" || !u.startsWith("https://"))) throw new Error("bad mayor source " + url);
     if (src.path !== undefined && (typeof src.path !== "string" || !src.path.startsWith("/") || src.path.startsWith("//") || src.path.split("/").includes(".."))) throw new Error("bad mayor path " + url);
+    if (src.attribution !== undefined && (!Array.isArray(src.attribution) || src.attribution.some((a) =>
+        !a || ["state", "city", "name", "source_url", "license", "credit_line"].some((k) => typeof a[k] !== "string" || !a[k].trim()))))
+      throw new Error("bad mayor photo attribution " + url);
     bytes += pin[1];
   }
   const used = new Set();

@@ -7,6 +7,14 @@ Generate the separate mayor shard and pin verified portraits from a ge0r9b/v4 ch
 Add --check to verify that the generated files are current without writing them.
 The existing candidates.json shard is unchanged.
 
+The sync first reads v4's v3/app/public/mayor-photos.json. Each portrait matches
+only the listed names in its state and city. Local portraits, including
+/img/people/mayor/, /people/governor/thumbs/, and /img/people/leg/, are copied
+to app/public/img/cand/<sha256>.<ext> and pinned in cand-photos.json.
+The source_url, license, and credit_line are retained on the mayor entry and in
+cand-photos.json under mayor.sources. Previously reviewed portraits remain
+available when the scoped manifest has no entry for that mayor.
+
 Reviewed identities are in data/mayor-photo-review.json. Known wrong-person
 matches are listed under blocked. When new headshots are added to v4's
 member-photos.json, either:
@@ -29,3 +37,4 @@ Test:
 
     node app/tools/test_mayor_candidates.mjs
     node app/tools/test_candidates.mjs
+    node app/tools/test_sync_mayor_photos.mjs
