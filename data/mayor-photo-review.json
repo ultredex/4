@@ -1,0 +1,200 @@
+{
+  "v": 1,
+  "note": "Reviewed mayor photo identities. Add a verified mapping here, or add city and state to a new member-photos.json entry, then rerun app/tools/sync_mayor_candidates.mjs.",
+  "verified": [
+    {
+      "name": "Greg Stanton",
+      "city": "Phoenix",
+      "state": "AZ",
+      "member": "S001211",
+      "member_name": "Greg Stanton",
+      "photo_url": "https://unitedstates.github.io/images/congress/450x550/S001211.jpg"
+    },
+    {
+      "name": "Robert Garcia",
+      "city": "Long Beach",
+      "state": "CA",
+      "member": "G000598",
+      "member_name": "Robert Garcia",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/G000598.jpg"
+    },
+    {
+      "name": "Robert  Garcia",
+      "city": "Long Beach",
+      "state": "CA",
+      "member": "G000598",
+      "member_name": "Robert Garcia",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/G000598.jpg"
+    },
+    {
+      "name": "Barbara Lee",
+      "city": "Oakland",
+      "state": "CA",
+      "member": "L000551",
+      "member_name": "Barbara Lee",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/L000551.jpg"
+    },
+    {
+      "name": "Sam Liccardo",
+      "city": "San Jose",
+      "state": "CA",
+      "member": "L000607",
+      "member_name": "Sam T. Liccardo",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/L000607.jpg"
+    },
+    {
+      "name": "Kevin Lincoln",
+      "city": "Stockton",
+      "state": "CA",
+      "member": "cid-kevin-lincoln",
+      "member_name": "Kevin Lincoln",
+      "photo_url": "/img/people/kevin-lincoln.jpg"
+    },
+    {
+      "name": "Mike Coffman",
+      "city": "Aurora",
+      "state": "CO",
+      "member": "C001077",
+      "member_name": "Mike Coffman",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/C001077.jpg"
+    },
+    {
+      "name": "John Hickenlooper",
+      "city": "Denver",
+      "state": "CO",
+      "member": "H000273",
+      "member_name": "John W. Hickenlooper",
+      "photo_url": "https://unitedstates.github.io/images/congress/450x550/H000273.jpg"
+    },
+    {
+      "name": "John  Hickenlooper",
+      "city": "Denver",
+      "state": "CO",
+      "member": "H000273",
+      "member_name": "John W. Hickenlooper",
+      "photo_url": "https://unitedstates.github.io/images/congress/450x550/H000273.jpg"
+    },
+    {
+      "name": "Jim Gray",
+      "city": "Lexington",
+      "state": "KY",
+      "member": "cid-jim-gray",
+      "member_name": "Jim Gray",
+      "photo_url": "/img/people/jim-gray.jpg"
+    },
+    {
+      "name": "Cory Booker",
+      "city": "Newark",
+      "state": "NJ",
+      "member": "B001288",
+      "member_name": "Cory A. Booker",
+      "photo_url": "https://unitedstates.github.io/images/congress/450x550/B001288.jpg"
+    },
+    {
+      "name": "Aftab Pureval",
+      "city": "Cincinnati",
+      "state": "OH",
+      "member": "cid-aftab-pureval",
+      "member_name": "Aftab Pureval",
+      "photo_url": "/img/people/aftab-pureval.jpg"
+    },
+    {
+      "name": "Megan Barry",
+      "city": "Nashville",
+      "state": "TN",
+      "member": "cid-megan-barry",
+      "member_name": "Megan Barry",
+      "photo_url": "/img/people/megan-barry.jpg"
+    },
+    {
+      "name": "Dan McQueen",
+      "city": "Corpus Christi",
+      "state": "TX",
+      "member": "cid-dan-mcqueen",
+      "member_name": "Dan McQueen",
+      "photo_url": "/img/people/dan-mcqueen.webp"
+    },
+    {
+      "name": "Sylvester Turner",
+      "city": "Houston",
+      "state": "TX",
+      "member": "T000489",
+      "member_name": "Sylvester Turner",
+      "photo_url": "/img/people/sylvester-turner.jpg"
+    },
+    {
+      "name": "Beth Van Duyne",
+      "city": "Irving",
+      "state": "TX",
+      "member": "V000134",
+      "member_name": "Beth Van Duyne",
+      "photo_url": "https://unitedstates.github.io/images/congress/450x550/V000134.jpg"
+    },
+    {
+      "name": "Pat McCrory",
+      "city": "Charlotte",
+      "state": "NC",
+      "photo_url": "/people/governor/thumbs/NC-mccrory-pat.webp",
+      "sha256": "1697598278ef105ac886a5455902c1661f69f70dfaebf359b88773fa85ab3923",
+      "license": "Public domain",
+      "credit": "Sgt. Chris Stone, U.S. Marine Corps, via Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pat_McCrory_2015_(crop).jpg"
+    },
+    {
+      "name": "Patrick McCrory",
+      "city": "Charlotte",
+      "state": "NC",
+      "photo_url": "/people/governor/thumbs/NC-mccrory-pat.webp",
+      "sha256": "1697598278ef105ac886a5455902c1661f69f70dfaebf359b88773fa85ab3923",
+      "license": "Public domain",
+      "credit": "Sgt. Chris Stone, U.S. Marine Corps, via Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pat_McCrory_2015_(crop).jpg"
+    },
+    {
+      "name": "Karl Dean",
+      "city": "Nashville",
+      "state": "TN",
+      "photo_url": "/people/governor/thumbs/TN-dean-karl.webp",
+      "sha256": "1c4b9ea3cd2df18a52c0d1ea4e3436e75467ed228c93e2715cc7363ec1085b78",
+      "license": "Public domain",
+      "credit": "Leon Roberts, U.S. Army Corps of Engineers, via Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Karl_Dean_by_Leon_Roberts.jpg"
+    },
+    {
+      "name": "Eric Johnson",
+      "city": "Dallas",
+      "state": "TX",
+      "photo_url": "/img/people/leg/tx/refill/eric-johnson.webp",
+      "sha256": "ede1b2f99ed7b748dc303f0e2c4a79bb3e01d21c04612950a82e18e409eead1f",
+      "license": "Public domain",
+      "credit": "Office of Congressman Colin Allred, via Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Eric_Johnson_2019.jpg"
+    }
+  ],
+  "blocked": [
+    {
+      "name": "Tom Barrett",
+      "city": "Milwaukee",
+      "state": "WI",
+      "member": "B001321",
+      "photo_url": "/img/people/tom-barrett.jpg",
+      "reason": "Different person with the same name"
+    },
+    {
+      "name": "John Lewis",
+      "city": "Gilbert",
+      "state": "AZ",
+      "member": "L000287",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/L000287.jpg",
+      "reason": "Different person with the same name"
+    },
+    {
+      "name": "Bill Foster",
+      "city": "St. Petersburg",
+      "state": "FL",
+      "member": "F000454",
+      "photo_url": "https://unitedstates.github.io/images/congress/original/F000454.jpg",
+      "reason": "Different person with the same name"
+    }
+  ]
+}

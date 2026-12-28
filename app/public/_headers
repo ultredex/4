@@ -60,6 +60,8 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /cand-photos.json
   Cache-Control: no-cache
+/mayor-candidates.json
+  Cache-Control: no-cache
 /img/cand/fallback.json
   ! Cache-Control
   Cache-Control: no-cache

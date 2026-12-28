@@ -204,6 +204,7 @@ mkdir -p "$STAGE/img/cand"
 find "$STAGE/img/cand" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 cp -a "$ROOT/app/public/img/cand/." "$STAGE/img/cand/"
 cp "$ROOT/app/public/cand-photos.json" "$STAGE/cand-photos.json"
+cp "$ROOT/app/public/mayor-candidates.json" "$STAGE/mayor-candidates.json"
 if grep -q 'Accept-Ranges:' "$STAGE/_headers"; then
   echo "_headers still advertises Accept-Ranges after copy" >&2
   exit 1

@@ -14,9 +14,14 @@
 //   node app/tools/fetch_cand_photos.mjs            # deploy: fetch and verify
 //   node app/tools/fetch_cand_photos.mjs --check    # no network
 //   node app/tools/fetch_cand_photos.mjs --pin      # rewrite the pin file
+//
+// Mayor portraits are pinned under mayor.files by app/tools/sync_mayor_candidates.mjs.
+// Pass --v4 <checkout> (or set V4_PUBLIC) to copy their local v4 assets.
+// Every mayor portrait is verified against its sha256; a missing one shows
+// the person icon and never falls back to an external image host.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HOST = "https://v3.ge0r9b.workers.dev/";
@@ -80,6 +85,7 @@ export function extOf(url) {
 export function magicOk(ext, body) {
   if (!body) return false;
   if (ext === "jpg") return body.length >= 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff;
+  if (ext === "png") return body.length >= 8 && body.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   if (ext === "webp") return body.length >= 12 && body.toString("ascii", 0, 4) === "RIFF" && body.toString("ascii", 8, 12) === "WEBP";
   return false;
 }
@@ -101,7 +107,7 @@ export function localPhoto(pin, body) {
   const ext = pin[2];
   if (typeof sha !== "string" || !/^[a-f0-9]{64}$/.test(sha)) return null;
   if (!Number.isInteger(bytes) || bytes < 1) return null;
-  if (ext !== "jpg" && ext !== "webp") return null;
+  if (ext !== "jpg" && ext !== "webp" && ext !== "png") return null;
   if (body.length !== bytes) return null;
   if (createHash("sha256").update(body).digest("hex") !== sha) return null;
   if (!magicOk(ext, body)) return null;
@@ -170,7 +176,50 @@ export function loadPins(dir = pub) {
   for (const id of congressIds(shard, [])) {
     if (!Object.prototype.hasOwnProperty.call(cfiles, id)) throw new Error("missing congress pin " + id);
   }
-  return { man, urls, sum, congress: { ids, sum: csum, ok: cok } };
+  const mayor = loadMayorPins(dir, man);
+  return { man, urls, sum, congress: { ids, sum: csum, ok: cok }, mayor };
+}
+
+function loadMayorPins(dir, man) {
+  const path = join(dir, "mayor-candidates.json");
+  const mayor = man.mayor;
+  if (!mayor && !existsSync(path)) return { files: {}, sources: {}, n: 0, bytes: 0 };
+  if (!mayor || !existsSync(path)) throw new Error("mayor candidates and mayor photo pins must exist together");
+  const files = mayor.files, sources = mayor.sources;
+  if (!files || typeof files !== "object" || Array.isArray(files)) throw new Error("mayor files missing");
+  if (!sources || typeof sources !== "object" || Array.isArray(sources)) throw new Error("mayor sources missing");
+  let bytes = 0;
+  for (const [url, pin] of Object.entries(files)) {
+    if (!Array.isArray(pin) || pin.length !== 3 || !/^[a-f0-9]{64}$/.test(pin[0]) ||
+        !Number.isInteger(pin[1]) || pin[1] < 1 || !["jpg", "webp", "png"].includes(pin[2])) throw new Error("bad mayor pin " + url);
+    const src = sources[url];
+    if (!src || !Array.isArray(src.urls) || !src.urls.length || src.urls.some((u) => typeof u !== "string" || !u.startsWith("https://"))) throw new Error("bad mayor source " + url);
+    if (src.path !== undefined && (typeof src.path !== "string" || !src.path.startsWith("/") || src.path.startsWith("//") || src.path.split("/").includes(".."))) throw new Error("bad mayor path " + url);
+    bytes += pin[1];
+  }
+  const used = new Set();
+  const doc = JSON.parse(readFileSync(path, "utf8"));
+  for (const row of doc.rows || []) {
+    if (!row.th) continue;
+    const pin = files[row.th];
+    if (!pin || row.photo_sha256 !== pin[0]) throw new Error("missing or mismatched mayor photo pin " + row.id);
+    used.add(row.th);
+  }
+  if (used.size !== Object.keys(files).length || mayor.n !== used.size || mayor.ok !== used.size || mayor.bytes !== bytes) throw new Error("mayor photo pins do not match mayor-candidates.json");
+  if (Object.keys(sources).sort().join("\n") !== Object.keys(files).sort().join("\n")) throw new Error("mayor photo sources do not match pins");
+  return { files, sources, n: used.size, bytes };
+}
+
+function v4Source() {
+  const i = process.argv.indexOf("--v4");
+  const eq = process.argv.find((a) => a.startsWith("--v4="));
+  const input = i >= 0 ? process.argv[i + 1] : eq ? eq.slice(5) : process.env.V4_PUBLIC;
+  if (i >= 0 && (!input || input.startsWith("--"))) throw new Error("--v4 needs a value");
+  if (!input) return null;
+  for (const p of [resolve(input), resolve(input, "v3/app/public")]) {
+    if (existsSync(join(p, "member-photos.json"))) return p;
+  }
+  throw new Error("no member-photos.json under " + input);
 }
 
 function photoDir(dir) {
@@ -276,10 +325,44 @@ async function deploy(dir) {
       wrote++;
     }
   });
+  const mayor = loadMayorPins(dir, man);
+  const v4 = v4Source();
+  await pool(Object.entries(mayor.files), 6, async ([url, pin]) => {
+    let body = readCached(dir, pin);
+    if (body) cached++;
+    const src = mayor.sources[url];
+    if (!body && v4 && src.path) {
+      const base = resolve(v4);
+      const path = resolve(base, "." + src.path);
+      if (!path.startsWith(base + sep)) throw new Error("unsafe mayor path " + src.path);
+      if (existsSync(path)) {
+        const b = readFileSync(path);
+        if (localPhoto(pin, b)) body = b;
+      }
+    }
+    if (!body) {
+      for (const u of src.urls) {
+        const b = await fetchBody(u);
+        if (b && localPhoto(pin, b)) { body = b; break; }
+      }
+    }
+    if (!body) {
+      fallback.push(url);
+      const stale = join(photoDir(dir), fileName(pin));
+      if (existsSync(stale)) unlinkSync(stale);
+      return;
+    }
+    if (!readCached(dir, pin)) {
+      writeFileSync(join(photoDir(dir), fileName(pin)), body);
+      wrote++;
+    }
+  });
   fallback.sort();
   writeFileSync(join(photoDir(dir), "fallback.json"), JSON.stringify(fallback) + "\n");
-  sweep(dir, keepNames(man.files, urls, man.congress.files, ids));
-  const report = { n: urls.length, bytes: sum, congress: congress.ok, congressBytes: congress.sum, wrote, cached, fallback: fallback.length };
+  const keep = keepNames(man.files, urls, man.congress.files, ids);
+  for (const pin of Object.values(mayor.files)) keep.add(fileName(pin));
+  sweep(dir, keep);
+  const report = { n: urls.length, bytes: sum, congress: congress.ok, congressBytes: congress.sum, mayor: mayor.n, wrote, cached, fallback: fallback.length };
   console.log(JSON.stringify(report));
   if (fallback.length) console.error("candidate photo fallback:\n" + fallback.join("\n"));
   return report;
@@ -399,9 +482,13 @@ async function pin(dir) {
     files,
     congress: { n: ids.length, ok: cok, bytes: csum, files: cfiles },
   };
+  const previous = existsSync(join(dir, "cand-photos.json")) ? JSON.parse(readFileSync(join(dir, "cand-photos.json"), "utf8")) : {};
+  if (previous.mayor) man.mayor = previous.mayor;
   writeFileSync(join(dir, "cand-photos.json"), JSON.stringify(man) + "\n");
   writeFileSync(join(photoDir(dir), "fallback.json"), "[]\n");
-  sweep(dir, keepNames(files, urls, cfiles, ids));
+  const keep = keepNames(files, urls, cfiles, ids);
+  for (const pin of Object.values(man.mayor?.files || {})) keep.add(fileName(pin));
+  sweep(dir, keep);
   console.log(JSON.stringify({ n: urls.length, ok, bytes: sum, congress: cok, congressNull: cnull, congressBytes: csum, sizes, fallback: missed, pinned: true }));
 }
 
@@ -410,8 +497,8 @@ async function main() {
   const pinning = process.argv.includes("--pin");
   if (check && pinning) throw new Error("pass only one of --check or --pin");
   if (check) {
-    const { urls, sum, congress } = loadPins(pub);
-    console.log(JSON.stringify({ n: urls.length, bytes: sum, congress: congress.ok, congressBytes: congress.sum, check: true }));
+    const { urls, sum, congress, mayor } = loadPins(pub);
+    console.log(JSON.stringify({ n: urls.length, bytes: sum, congress: congress.ok, congressBytes: congress.sum, mayor: mayor.n, check: true }));
     return;
   }
   if (pinning) {
