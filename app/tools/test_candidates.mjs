@@ -73,7 +73,7 @@ const applySrc = js.slice(js.indexOf("var uvPins="), js.indexOf("function uvCand
 assert.ok(applySrc.includes("function uvPh("), "photo rewrite is in app.js");
 assert.match(js, /A\("\/cand-photos\.json"\)\.catch\(\(\)=>null\)/);
 assert.match(js, /A\("\/img\/cand\/fallback\.json"\)\.catch\(\(\)=>null\)/);
-assert.match(js, /url:uvPh\(e\.th\)/);
+assert.match(js, /url:mayor\?ph:uvPh\(e\.th\)/);
 assert.match(js, /function hn\(t,e,n="",s=!1,ed=""\)\{let u=uvPh\(t\),o=Ie\(u\|\|\(t&&t\.indexOf\("unitedstates\.github\.io\/images\/congress\/"\)>=0\?null:t\)\)/);
 assert.match(js, /if\(t\)\{await uvCands\(\),J=Wc\(\),udxGhostSync\(J\)\}/);
 assert.match(js, /if\(n\.type==="person"\)await uvCands\(!0\)/);
@@ -146,7 +146,7 @@ vm.runInContext(applySrc + `\nuvPinTake(${JSON.stringify(pins.man)}, ${JSON.stri
 assert.equal(missed.uvPh(congressUrl(ghId, "225x275")), null, "a fallback bioguide uses the placeholder");
 assert.equal(missed.uvPh("https://unitedstates.github.io/images/congress/225x275/Z000000.jpg"), null, "an unpinned bioguide uses the placeholder");
 const wolfRow = shard.rows.find((r) => r.th && r.th.endsWith("PA-wolf-tom.webp"));
-assert.equal(mapped.find((r) => r.i === wolfRow.id).th, wolfRow.th, "unpinned v3 URL stays original");
+assert.equal(mapped.find((r) => r.i === wolfRow.id).th, null, "unavailable unpinned v3 photo uses the person icon");
 const fallen = applyThumbs([brown.th]);
 assert.equal(fallen.find((r) => r.i === brown.id).th, brown.th, "a build miss falls back to the original URL");
 
