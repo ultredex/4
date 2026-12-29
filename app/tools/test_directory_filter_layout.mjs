@@ -157,6 +157,7 @@ async function run(browserType, viewport, name) {
     assert.match(typingPlace.inst, /McDonald/, name + " typing a place keeps McDonald's on the second row");
     assert.equal(typingPlace.instParent, "barGeo", name + " place typing does not move the institution");
     await page.locator("#gq").press("Enter");
+    await page.locator("#gq").blur();
     await page.waitForFunction(
       () => /Indiana/.test(document.getElementById("gq")?.placeholder || document.getElementById("gq")?.dataset?.ph || document.getElementById("geoCap")?.textContent || ""),
       { timeout: 8000 },
@@ -168,6 +169,7 @@ async function run(browserType, viewport, name) {
     await page.locator("#bGlobe").click({ force: true });
     await page.waitForTimeout(300);
     await page.evaluate(() => window.__map.setView([39.5, -98.35], 4, { animate: false }));
+    await page.waitForTimeout(2000);
     await page.waitForFunction(
       () => /United States/.test(document.getElementById("gq")?.placeholder || document.getElementById("geoCap")?.textContent || ""),
       { timeout: 8000 },
@@ -238,7 +240,7 @@ async function run(browserType, viewport, name) {
     await page.waitForFunction(
       () => {
         const ids = [...document.querySelectorAll("#list li[data-id]")].map((el) => el.dataset.id);
-        return ids.includes("wikidata:Q38076") && ids.includes("school:3905022") && ids.includes("school:2920610");
+        return ids.includes("wikidata:Q38076") && ids.includes("school:3905022") && ids.includes("school:2920610") && ids.includes("county:29119");
       },
       { timeout: 15000 },
     );
@@ -277,7 +279,8 @@ async function run(browserType, viewport, name) {
     }
     assert.equal(typed.people.length, 0, name + " institution filter does not list people: " + JSON.stringify(typed.people));
     assert.equal(typed.hits.some((hit) => hit.person === "1" || /^fec:|^bioguide:/.test(hit.id)), false, name + " institution filter rows are not people");
-    assert.equal(typed.hits.some((hit) => /^(county:|muni:|town:)/.test(hit.id) || /McDonald County(?! R-I)|McDonald borough|McDonald city|McDonald town|McDonald village/.test(hit.text)), false, name + " institution filter does not list governments: " + JSON.stringify(typed.hits));
+    assert.ok(typed.hits.some((hit) => hit.id === "county:29119" || /McDonald County/.test(hit.text) && /County/.test(hit.text)), name + " institution filter lists McDonald County the government: " + JSON.stringify(typed.hits));
+    assert.ok(typed.hits.some((hit) => /^muni:/.test(hit.id) && /Municipality|government/.test(hit.text)), name + " institution filter lists a McDonald municipality government: " + JSON.stringify(typed.hits));
 
     const org = await typeInstitution(page, "Harvard University");
     assert.ok(org.hits.some((hit) => hit.id === HARVARD), name + " institution filter lists the organization Harvard University: " + JSON.stringify(org.hits));
@@ -285,6 +288,84 @@ async function run(browserType, viewport, name) {
     assert.ok(group.hits.some((hit) => hit.id === CHURCH), name + " institution filter lists the institution Catholic Church: " + JSON.stringify(group.hits));
     const tagged = await typeInstitution(page, "JetBlue");
     assert.ok(tagged.hits.some((hit) => hit.id === JETBLUE), name + " institution filter lists JetBlue, typed as a company: " + JSON.stringify(tagged.hits));
+
+    const county = await typeInstitution(page, "Miami-Dade");
+    const countyHit = county.hits.find((hit) => hit.id === "county:12086");
+    assert.ok(countyHit, name + " institution filter lists Miami-Dade County: " + JSON.stringify(county.hits));
+    assert.match(countyHit.text, /County/, name + " Miami-Dade County is labeled as the county government: " + countyHit.text);
+    assert.equal(county.people.length, 0, name + " county search lists no people");
+
+    const city = await typeInstitution(page, "Philadelphia city");
+    const cityHit = city.hits.find((hit) => hit.id === "muni:place:4260000");
+    assert.ok(cityHit, name + " institution filter lists Philadelphia city: " + JSON.stringify(city.hits));
+    assert.match(cityHit.text, /Municipality|government/, name + " Philadelphia city is labeled as the municipal government: " + cityHit.text);
+
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.locator("#gq").click({ force: true });
+    await page.locator("#gq").fill("Florida");
+    await page.locator("#gq").press("Enter");
+    await page.waitForFunction(() => /Florida/.test(document.getElementById("gq")?.placeholder || ""), { timeout: 8000 });
+    await page.locator("#instLbl").click({ force: true });
+    await page.locator("#dq").fill("");
+    await page.locator("#dq").type("McDonald's", { delay: 12 });
+    await page.waitForFunction(
+      () => /in FL/.test(document.querySelector('#list li[data-id="wikidata:Q38076"]')?.innerText || ""),
+      { timeout: 15000 },
+    );
+    const floridaCompany = await page.evaluate(() => ({
+      place: document.getElementById("gq")?.placeholder || "",
+      text: document.querySelector('#list li[data-id="wikidata:Q38076"]')?.innerText || "",
+    }));
+    assert.match(floridaCompany.place, /Florida/, name + " Geo stays Florida while the institution filter lists McDonald's");
+    assert.match(floridaCompany.text, /in FL/, name + " McDonald's with Florida selected shows Florida locations: " + floridaCompany.text);
+    await page.locator('#list li[data-id="wikidata:Q38076"]').click({ force: true });
+    await page.waitForFunction(() => (document.getElementById("instSum")?.textContent || "").includes("McDonald"), { timeout: 8000 });
+    const companyPicked = await page.evaluate(() => ({
+      inst: (document.getElementById("instSum")?.textContent || "").trim(),
+      place: document.getElementById("gq")?.placeholder || "",
+    }));
+    assert.match(companyPicked.inst, /McDonald/, name + " choosing McDonald's keeps the company");
+    assert.match(companyPicked.place, /Florida/, name + " choosing McDonald's does not clear Florida");
+
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.locator("#gq").click({ force: true });
+    await page.locator("#gq").fill("Florida");
+    await page.locator("#gq").press("Enter");
+    await page.waitForFunction(() => /Florida/.test(document.getElementById("gq")?.placeholder || ""), { timeout: 8000 });
+    await page.locator("#instLbl").click({ force: true });
+    await page.locator("#dq").fill("");
+    await page.locator("#dq").type("Miami-Dade", { delay: 12 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li[data-id]")].some((el) => el.dataset.id === "county:12086"),
+      { timeout: 15000 },
+    );
+    await page.locator('#list li[data-id="county:12086"]').click({ force: true });
+    await page.waitForFunction(() => (document.getElementById("instSum")?.textContent || "").includes("Miami-Dade"), { timeout: 8000 });
+    const countyPicked = await page.evaluate(() => ({
+      inst: (document.getElementById("instSum")?.textContent || "").trim(),
+      place: document.getElementById("gq")?.placeholder || "",
+      profileHidden: document.getElementById("profile")?.hidden,
+    }));
+    assert.match(countyPicked.inst, /Miami-Dade/, name + " choosing the county government sets the institution");
+    assert.match(countyPicked.place, /Florida/, name + " choosing the county government does not clear Florida");
+
+    await page.evaluate(() => document.getElementById("geoX")?.click());
+    await page.waitForFunction(() => /United States/.test(document.getElementById("gq")?.placeholder || ""), { timeout: 8000 });
+    const geoCleared = await page.evaluate(() => ({
+      inst: (document.getElementById("instSum")?.textContent || "").trim(),
+      place: document.getElementById("gq")?.placeholder || "",
+    }));
+    assert.match(geoCleared.inst, /Miami-Dade/, name + " clearing Geo leaves the county government selected");
+    assert.match(geoCleared.place, /United States/, name + " clearing Geo returns the place to United States");
+
+    await page.evaluate(() => document.getElementById("instX")?.click());
+    await page.waitForTimeout(400);
+    const instCleared = await page.evaluate(() => ({
+      inst: (document.getElementById("instSum")?.textContent || "").trim(),
+      place: document.getElementById("gq")?.placeholder || "",
+    }));
+    assert.equal(/Miami-Dade/.test(instCleared.inst), false, name + " clearing the institution drops Miami-Dade County: " + instCleared.inst);
+    assert.match(instCleared.place, /United States/, name + " clearing the institution does not change the cleared place");
 
     await boot(page, `${base}/?embed=1&rail=v5&dq=McDonald`);
     await page.waitForFunction(
@@ -304,11 +385,10 @@ async function run(browserType, viewport, name) {
     assert.equal(dqUrl.parent, "barGeo", name + " ?dq= restores into the second row");
     assert.equal(dqUrl.srch, false, name + " ?dq= does not open general search");
     assert.ok(dqUrl.hits.some((t) => /McDonald's/.test(t) && /Company/.test(t)), name + " ?dq= lists McDonald's: " + JSON.stringify(dqUrl.hits));
-    assert.equal(dqUrl.hits.some((t) => /McDonald County(?! R-I)|McDonald borough|McDonald city|McDonald town|McDonald village/.test(t)), false, name + " ?dq= does not list governments");
+    assert.ok(dqUrl.ids.some((id) => /^(county:|muni:|town:)/.test(id)), name + " ?dq= lists matching governments: " + JSON.stringify(dqUrl.ids));
     assert.equal(dqUrl.people, 0, name + " ?dq= does not list people");
     assert.ok(dqUrl.ids.includes("school:3905022"), name + " ?dq= lists McDonald Local School District: " + JSON.stringify(dqUrl.ids));
     assert.ok(dqUrl.ids.includes("school:2920610"), name + " ?dq= lists McDonald County R-I School District: " + JSON.stringify(dqUrl.ids));
-    assert.equal(dqUrl.ids.some((id) => /^(county:|muni:|town:)/.test(id)), false, name + " ?dq= does not list government ids: " + JSON.stringify(dqUrl.ids));
 
     await boot(page, `${base}/?embed=1&rail=v5`);
     await page.locator("#q").click({ force: true });
@@ -326,6 +406,14 @@ async function run(browserType, viewport, name) {
     assert.equal(general.q, "McDonald", name + " top Directory search keeps the typed text");
     assert.equal(general.parent, "barSearch", name + " top Directory search stays on the top row");
     assert.match(general.text, /Darlene McDonald|Kristen McDonald Rivet/, name + " general Directory search still returns people: " + general.text.slice(0, 240));
+    await page.waitForFunction(
+      () => {
+        const li = document.querySelector('#list li[data-id="wikidata:Q12061542"], #listExtra li[data-id="wikidata:Q12061542"]');
+        const img = li?.querySelector("img");
+        return !!(img && (img.getAttribute("src") || img.getAttribute("data-src")));
+      },
+      { timeout: 15000 },
+    );
     const searchLogos = await page.evaluate(() => {
       const read = (id) => {
         const li = document.querySelector(`#list li[data-id="${id}"], #listExtra li[data-id="${id}"]`);
@@ -351,6 +439,33 @@ async function run(browserType, viewport, name) {
       return img ? (img.getAttribute("src") || img.getAttribute("data-src") || "") : "";
     });
     assert.match(cvs, /CVS_Logo_2016/, name + " a brand_of child with no logo of its own uses the parent brand logo: " + cvs);
+
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.evaluate(() => document.getElementById("tPeople")?.click());
+    await page.waitForTimeout(400);
+    await page.locator("#instLbl").click({ force: true });
+    await page.locator("#dq").fill("");
+    await page.locator("#dq").type("Miami-Dade", { delay: 12 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li[data-id]")].some((el) => el.dataset.id === "county:12086"),
+      { timeout: 15000 },
+    );
+    const peopleTab = await page.evaluate(() => ({
+      ids: [...document.querySelectorAll("#list li[data-id]")].map((el) => el.dataset.id || ""),
+      people: [...document.querySelectorAll("#list li")].filter((el) => el.dataset.person === "1" || /Candidate|Member/.test(el.innerText || "")).length,
+    }));
+    assert.ok(peopleTab.ids.includes("county:12086"), name + " People tab institution filter lists Miami-Dade County: " + JSON.stringify(peopleTab.ids));
+    assert.equal(peopleTab.people, 0, name + " People tab institution filter lists no people");
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.evaluate(() => document.getElementById("tPeople")?.click());
+    await page.waitForTimeout(400);
+    await page.locator("#q").click({ force: true });
+    await page.locator("#q").fill("Darlene McDonald");
+    await page.locator("#q").dispatchEvent("input");
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li")].some((el) => /Darlene McDonald/.test(el.innerText || "")),
+      { timeout: 15000 },
+    );
 
     assert.deepEqual(errors, [], name + " page errors");
     console.log("PASS", name, { wheel: wheel.z1 - wheel.z0, rows: sheetClosed.rows.length });

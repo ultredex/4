@@ -112,7 +112,7 @@ try {
     dqVal: document.getElementById("dq")?.value,
     geo: document.getElementById("geoSum")?.textContent?.trim(),
     gqPh: document.getElementById("gq")?.placeholder,
-    items: [...document.querySelectorAll("#list li[data-id]")].slice(0, 6).map((el) => ({ id: el.dataset.id, text: el.textContent?.trim() })),
+    items: [...document.querySelectorAll("#list li[data-id]")].map((el) => ({ id: el.dataset.id, text: el.textContent?.trim() })),
   }));
   assert.equal(afterType.active, "dq", "typing must keep focus on #dq");
   assert.equal(afterType.dqVal, "Star");
