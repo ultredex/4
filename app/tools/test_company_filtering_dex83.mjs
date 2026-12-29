@@ -87,8 +87,9 @@ try {
   });
   assert.ok(initBtns.mapRect && initBtns.mapRect.w >= 380 && initBtns.mapRect.h >= 600, "Directory map must render non-empty");
 
-  // 1. Tap top institution field (#dq at x=150, y=24) and verify focus survives >400ms
-  await page.touchscreen.tap(150, 24);
+  // 1. Tap the second-row institution field and verify focus survives >400ms
+  const instBox = await page.locator("#instLbl").boundingBox();
+  await page.touchscreen.tap(instBox.x + 40, instBox.y + instBox.height / 2);
   await page.waitForTimeout(500);
   const afterTap = await page.evaluate(() => ({
     active: document.activeElement?.id,
@@ -97,11 +98,11 @@ try {
     typing: document.getElementById("instLbl")?.classList.contains("typing"),
     geo: document.getElementById("geoSum")?.textContent?.trim(),
   }));
-  assert.equal(afterTap.active, "dq", "tapping top field must focus #dq");
-  assert.equal(afterTap.fltfs, true, "tapping top field must keep fltfs open");
-  assert.equal(afterTap.inline, true, "tapping top field must set udx-inline-inst");
-  assert.equal(afterTap.typing, true, "tapping top field must keep typing state");
-  assert.equal(afterTap.geo, "United States", "tapping top field must not change location");
+  assert.equal(afterTap.active, "dq", "tapping the second-row institution field must focus #dq");
+  assert.equal(afterTap.fltfs, true, "tapping the institution field must keep fltfs open");
+  assert.equal(afterTap.inline, true, "tapping the institution field must set udx-inline-inst");
+  assert.equal(afterTap.typing, true, "tapping the institution field must keep typing state");
+  assert.equal(afterTap.geo, "United States", "tapping the institution field must not change location");
 
   // 2. Type "Star" -> suggestions include Starbucks, location stays United States
   await page.keyboard.type("Star");
@@ -148,8 +149,9 @@ try {
   assert.equal(afterPick.geoSum, "United States");
   assert.equal(afterPick.gqPh, "United States");
   assert.equal(afterPick.typing, false, "post-pick must show dark #instSum label, not typing placeholder");
-  assert.doesNotMatch(afterPick.th1, /udx-grid/, "Row 1 (#th1) must show institution icon/logo, not 4-squares grid");
-  assert.match(afterPick.th2, /flag|shape|US\.png|uv-us/i, "Row 2 (#th2) must show geo flag");
+  assert.match(afterPick.th1, /udx-grid/, "Row 1 (#th1) stays the Directory search mark");
+  assert.doesNotMatch(afterPick.th2, /udx-grid/, "Row 2 (#th2) must show the institution logo");
+  assert.equal(await page.evaluate(() => document.getElementById("instLbl")?.parentElement?.id), "barGeo", "Starbucks stays on the second row");
   assert.ok(afterPick.pts > 10000, `expected >10000 US Starbucks points, got ${afterPick.pts}`);
   assert.ok(afterPick.locRows > 0, "expected real Starbucks location rows");
   assert.doesNotMatch(afterPick.locFoot, /Starbuck, WA/);

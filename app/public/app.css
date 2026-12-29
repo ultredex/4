@@ -2086,7 +2086,7 @@ html body.d096.fltfs.udx-inline-inst #barCat {
   display: none !important;
 }
 html body.d096.fltfs.udx-inline-inst #barGeo {
-  display: none !important;
+  display: flex !important;
 }
 html body.d096.fltfs #geoLbl {
   display: none !important;
@@ -2245,12 +2245,7 @@ html body.d096.udx-inline-geo #barSearch > #th1,
 html body.d096.udx-inline-geo #barSearch > #instLbl {
   visibility: hidden !important;
 }
-/* After a company is picked, the top search row keeps that name while the
-   place field is open. The second row stays the place. */
-html body.d096.orgsel.udx-inline-geo #barSearch > #th1,
-html body.d096.orgsel.udx-inline-geo #barSearch > #instLbl {
-  visibility: visible !important;
-}
+/* The institution stays on the second row. The top row stays Directory search. */
 html body.d096.udx-inline-geo #barBottom #geoMenu,
 html body.d096.udx-inline-geo #geoMenu {
   top: 56px !important;
@@ -2407,7 +2402,7 @@ html.udx-embed body.d096.d096.listv.fltfs.udx-inline-inst #barGeo {
   border-bottom: 1px solid rgba(0, 0, 0, .08) !important;
 }
 html.udx-embed body.d096.fltfs.udx-inline-inst #barGeo > #geoLbl {
-  display: flex !important;
+  display: none !important;
 }
 html.udx-embed body.d096.fltfs.udx-inline-inst #bInst,
 html.udx-embed body.d096.fltfs.udx-inline-inst #bInst.on {
@@ -2437,4 +2432,55 @@ html.udx-embed.udx-embed-slot body.d096.d096.listv.fltfs.udx-inline-inst .panel 
 }
 html.udx-embed:not(.udx-embed-slot) body.d096.d096.fltfs.udx-inline-inst #panel {
   bottom: var(--bot) !important;
+}
+
+/* Directory top row is the whole-Directory search. The institution filter,
+   with its logo, stays on the second row. The place stays on the bottom bar. */
+html body.d096:not(.srchfs) #barSearch > #qWrap {
+  display: flex !important;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 49px;
+  margin: 0;
+}
+html body.d096:not(.srchfs) #barSearch > #qWrap > #q {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  border: 0;
+  background: transparent;
+  font-size: 16px !important;
+  font-weight: 600;
+  color: rgb(28, 25, 23);
+  padding: 0;
+}
+html body.d096 #barGeo > #instLbl {
+  display: flex !important;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: rgb(17, 17, 17) !important;
+}
+html body.d096 #barGeo > #instLbl #instSum,
+html body.d096 #barGeo > #instLbl #instSum .lbl {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body.d096 #barGeo > #geoLbl,
+html body.d096 #barGeo > #geoLbl[hidden] {
+  display: none !important;
+}
+html body.d096 #barSearch > #seg,
+html body.d096 #barSearch > #dexBtn,
+html body.d096 #barSearch > .menuwrap {
+  display: none !important;
 }

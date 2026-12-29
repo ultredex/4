@@ -1,10 +1,13 @@
-// Directory company pick, location rows, geo-out, wheel zoom, and ?dq=.
+// Directory rows, institution filter, location style, geo-out, wheel zoom, and ?dq=.
 // WebKit 390x844 and Chromium 1440x900.
 import assert from "node:assert/strict";
 import { webkit, chromium } from "playwright";
 import { startServer } from "./udx_page.mjs";
 
 const MCD = "wikidata:Q38076";
+const HARVARD = "wikidata:Q13371";
+const CHURCH = "church:rcc";
+const JETBLUE = "wikidata:Q161086";
 
 async function boot(page, url) {
   await page.goto(url, { waitUntil: "load", timeout: 45000 });
@@ -12,6 +15,24 @@ async function boot(page, url) {
     () => document.body?.classList.contains("d096") && document.getElementById("dq") && window.__map && document.body.dataset.full === "1",
     { timeout: 30000 },
   );
+}
+
+function rowSnap() {
+  const inst = document.getElementById("instLbl");
+  const q = document.getElementById("q");
+  const gq = document.getElementById("gq");
+  return {
+    qParent: q?.closest("#barSearch") ? "barSearch" : (q?.parentElement?.id || ""),
+    qVisible: !!(q && getComputedStyle(q).display !== "none" && q.getBoundingClientRect().height > 8),
+    qPlaceholder: q?.placeholder || "",
+    instParent: inst?.parentElement?.id || "",
+    inst: (document.getElementById("instSum")?.textContent || "").trim(),
+    instVis: inst ? getComputedStyle(inst).visibility : "",
+    geoBar: (document.getElementById("geoLbl") && getComputedStyle(document.getElementById("geoLbl")).display) || "",
+    place: (gq?.placeholder || gq?.dataset?.ph || "").trim(),
+    bottom: (document.getElementById("geoCap")?.textContent || gq?.placeholder || "").trim(),
+    th2: document.getElementById("th2")?.innerHTML || "",
+  };
 }
 
 async function pickMcDonalds(page) {
@@ -31,19 +52,23 @@ async function pickMcDonalds(page) {
   );
 }
 
-function rowStyle() {
-  const rows = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
-  return rows.map((el) => {
-    const th = el.querySelector(".th");
-    const nm = el.querySelector(".nm");
-    return {
-      h: Math.round(el.getBoundingClientRect().height),
-      padL: getComputedStyle(el).paddingLeft,
-      thW: th ? Math.round(th.getBoundingClientRect().width) : 0,
-      weight: nm ? getComputedStyle(nm).fontWeight : "",
-      text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 40),
-    };
-  });
+async function typeInstitution(page, text) {
+  await page.locator("#instLbl").click({ force: true });
+  await page.waitForTimeout(200);
+  const dq = page.locator("#dq");
+  await dq.fill("");
+  await dq.type(text, { delay: 12 });
+  await page.waitForTimeout(700);
+  return page.evaluate(() => ({
+    dq: document.getElementById("dq")?.value || "",
+    parent: document.getElementById("instLbl")?.parentElement?.id || "",
+    hits: [...document.querySelectorAll("#list li[data-id]")].slice(0, 12).map((el) => ({
+      id: el.dataset.id || "",
+      person: el.dataset.person || "",
+      text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+    })),
+    people: [...document.querySelectorAll("#list li[data-person], #list li")].filter((el) => /Darlene McDonald|Kristen McDonald Rivet/.test(el.innerText || "")).map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+  }));
 }
 
 async function run(browserType, viewport, name) {
@@ -60,60 +85,38 @@ async function run(browserType, viewport, name) {
   const base = `http://127.0.0.1:${server.port}`;
   try {
     await boot(page, `${base}/?embed=1&rail=v5`);
+    const closed = await page.evaluate(rowSnap);
+    assert.equal(closed.qParent, "barSearch", name + " top row is Directory search");
+    assert.equal(closed.qVisible, true, name + " top search is visible");
+    assert.match(closed.qPlaceholder, /Directory/, name + " top search names the Directory");
+    assert.equal(closed.instParent, "barGeo", name + " institution filter is the second row");
+    assert.equal(closed.geoBar, "none", name + " second row is not the place field");
+
     await pickMcDonalds(page);
-    await page.waitForTimeout(600);
-
-    await page.locator("#geoLbl").click({ force: true });
-    await page.waitForTimeout(250);
-    await page.locator("#gqBar").fill("");
-    await page.locator("#gqBar").type("Indiana", { delay: 12 });
     await page.waitForTimeout(500);
-    const typingPlace = await page.evaluate(() => {
-      const inst = document.getElementById("instLbl");
-      const sum = document.getElementById("instSum");
-      return {
-        inst: (sum?.textContent || "").trim(),
-        vis: inst ? getComputedStyle(inst).visibility : "",
-        parent: inst?.parentElement?.id || "",
-        typed: document.getElementById("gqBar")?.value || "",
-      };
+    const picked = await page.evaluate(rowSnap);
+    assert.match(picked.inst, /McDonald/, name + " second row keeps McDonald's");
+    assert.equal(picked.instParent, "barGeo", name + " McDonald's stays on the second row");
+    assert.equal(picked.instVis, "visible", name + " second-row institution stays visible");
+    assert.match(picked.place, /United States/, name + " bottom bar keeps United States");
+    assert.equal(picked.qParent, "barSearch", name + " top row stays Directory search after the pick");
+    assert.doesNotMatch(picked.inst, /United States|Indiana/, name + " second row is not the place");
+    assert.match(picked.th2, /logo|img|dic/, name + " second row keeps the institution logo");
+
+    const rows = await page.evaluate(() => {
+      const list = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
+      return list.map((el) => {
+        const th = el.querySelector(".th");
+        const nm = el.querySelector(".nm");
+        return {
+          h: Math.round(el.getBoundingClientRect().height),
+          thW: th ? Math.round(th.getBoundingClientRect().width) : 0,
+          weight: nm ? getComputedStyle(nm).fontWeight : "",
+        };
+      });
     });
-    assert.match(typingPlace.inst, /McDonald/, name + " typing a place keeps McDonald's on the top row");
-    assert.equal(typingPlace.vis, "visible", name + " top-row company stays visible while the place field is open");
-    assert.equal(typingPlace.parent, "barSearch", name + " company stays on the top search row while typing a place");
-    assert.match(typingPlace.typed, /Indiana/, name + " second row is the place field");
-
-    await page.locator("#gqBar").press("Enter");
-    await page.waitForFunction(
-      () => (document.getElementById("geoSum")?.textContent || "").trim() === "Indiana",
-      { timeout: 8000 },
-    );
-    await page.waitForTimeout(400);
-
-    const picked = await page.evaluate(() => ({
-      inst: (document.getElementById("instSum")?.textContent || "").trim(),
-      geo: (document.getElementById("geoSum")?.textContent || "").trim(),
-      instParent: document.getElementById("instLbl")?.parentElement?.id || "",
-      instVis: getComputedStyle(document.getElementById("instLbl")).visibility,
-      rows: (() => {
-        const rows = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
-        return rows.map((el) => {
-          const th = el.querySelector(".th");
-          const nm = el.querySelector(".nm");
-          return {
-            h: Math.round(el.getBoundingClientRect().height),
-            thW: th ? Math.round(th.getBoundingClientRect().width) : 0,
-            weight: nm ? getComputedStyle(nm).fontWeight : "",
-          };
-        });
-      })(),
-    }));
-    assert.match(picked.inst, /McDonald/, name + " top row keeps McDonald's");
-    assert.equal(picked.geo, "Indiana", name + " second row stays the place");
-    assert.equal(picked.instParent, "barSearch", name + " company stays on the top search row");
-    assert.equal(picked.instVis, "visible", name + " company name stays visible after the place is picked");
-    assert.ok(picked.rows.length >= 3, name + " location rows render");
-    for (const row of picked.rows) {
+    assert.ok(rows.length >= 3, name + " location rows render");
+    for (const row of rows) {
       assert.equal(row.h, 52, name + " aligned location row height " + JSON.stringify(row));
       assert.equal(row.thW, 30, name + " aligned small logo " + JSON.stringify(row));
       assert.ok(Number(row.weight) <= 500, name + " location name stays regular weight");
@@ -121,12 +124,12 @@ async function run(browserType, viewport, name) {
 
     await page.locator("#bInst").click({ force: true });
     await page.waitForTimeout(400);
-    const closed = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
+    const sheetClosed = await page.evaluate(() => {
+      const list = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
       return {
         inst: (document.getElementById("instSum")?.textContent || "").trim(),
-        geo: (document.getElementById("geoSum")?.textContent || "").trim(),
-        rows: rows.map((el) => {
+        parent: document.getElementById("instLbl")?.parentElement?.id || "",
+        rows: list.map((el) => {
           const th = el.querySelector(".th");
           const nm = el.querySelector(".nm");
           return {
@@ -137,30 +140,48 @@ async function run(browserType, viewport, name) {
         }),
       };
     });
-    assert.match(closed.inst, /McDonald/, name + " closing the sheet keeps McDonald's on the top row");
-    assert.equal(closed.geo, "Indiana", name + " closing the sheet keeps Indiana on the second row");
-    assert.ok(closed.rows.length >= 3, name + " closed sheet still lists locations");
-    for (const row of closed.rows) {
+    assert.match(sheetClosed.inst, /McDonald/, name + " closing the sheet keeps McDonald's on the second row");
+    assert.equal(sheetClosed.parent, "barGeo", name + " closing the sheet leaves the institution on the second row");
+    for (const row of sheetClosed.rows) {
       assert.equal(row.h, 52, name + " closed sheet keeps aligned row height");
       assert.equal(row.thW, 30, name + " closed sheet keeps the small logo");
       assert.ok(Number(row.weight) <= 500, name + " closed sheet keeps regular name weight");
     }
 
+    const gq = page.locator("#gq");
+    await gq.click({ force: true });
+    await gq.fill("");
+    await gq.type("Indiana", { delay: 12 });
+    await page.waitForTimeout(500);
+    const typingPlace = await page.evaluate(rowSnap);
+    assert.match(typingPlace.inst, /McDonald/, name + " typing a place keeps McDonald's on the second row");
+    assert.equal(typingPlace.instParent, "barGeo", name + " place typing does not move the institution");
+    await page.locator("#gq").press("Enter");
+    await page.waitForFunction(
+      () => /Indiana/.test(document.getElementById("gq")?.placeholder || document.getElementById("gq")?.dataset?.ph || document.getElementById("geoCap")?.textContent || ""),
+      { timeout: 8000 },
+    );
+    const indiana = await page.evaluate(rowSnap);
+    assert.match(indiana.inst, /McDonald/, name + " picking Indiana keeps McDonald's on the second row");
+    assert.match(indiana.place + " " + indiana.bottom, /Indiana/, name + " bottom bar shows Indiana");
+
     await page.locator("#bGlobe").click({ force: true });
     await page.waitForTimeout(300);
     await page.evaluate(() => window.__map.setView([39.5, -98.35], 4, { animate: false }));
     await page.waitForFunction(
-      () => (document.getElementById("geoSum")?.textContent || "").trim() === "United States",
+      () => /United States/.test(document.getElementById("gq")?.placeholder || document.getElementById("geoCap")?.textContent || ""),
       { timeout: 8000 },
     );
     const zoomed = await page.evaluate(() => ({
       inst: (document.getElementById("instSum")?.textContent || "").trim(),
-      geo: (document.getElementById("geoSum")?.textContent || "").trim(),
+      parent: document.getElementById("instLbl")?.parentElement?.id || "",
+      place: document.getElementById("gq")?.placeholder || "",
       profileHidden: document.getElementById("profile")?.hidden,
       h1: document.querySelector("#profile h1")?.textContent || "",
     }));
-    assert.match(zoomed.inst, /McDonald/, name + " zoom-out keeps McDonald's");
-    assert.equal(zoomed.geo, "United States", name + " zoom-out returns geo to United States");
+    assert.match(zoomed.inst, /McDonald/, name + " zoom-out keeps McDonald's on the second row");
+    assert.equal(zoomed.parent, "barGeo", name + " zoom-out leaves the institution on the second row");
+    assert.match(zoomed.place, /United States/, name + " zoom-out returns the bottom place to United States");
     assert.equal(zoomed.profileHidden, true, name + " zoom-out does not open the United States place card");
     assert.equal(/United States/.test(zoomed.h1), false, name + " United States profile stays closed");
 
@@ -168,11 +189,12 @@ async function run(browserType, viewport, name) {
     await page.waitForTimeout(500);
     const country = await page.evaluate(() => ({
       profileHidden: document.getElementById("profile")?.hidden,
-      geo: (document.getElementById("geoSum")?.textContent || "").trim(),
       inst: (document.getElementById("instSum")?.textContent || "").trim(),
+      parent: document.getElementById("instLbl")?.parentElement?.id || "",
     }));
     assert.equal(country.profileHidden, true, name + " country:us with a company selected does not open the place card");
-    assert.match(country.inst, /McDonald/, name + " country:us keeps the company");
+    assert.match(country.inst, /McDonald/, name + " country:us keeps the company on the second row");
+    assert.equal(country.parent, "barGeo", name + " country:us leaves the institution on the second row");
 
     const wheel = await page.evaluate(() => {
       const map = window.__map;
@@ -209,6 +231,20 @@ async function run(browserType, viewport, name) {
       assert.notEqual(cursor.cursor, "grabbing", name + " cursor is not stuck grabbing after drag");
     }
 
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    const typed = await typeInstitution(page, "McDonald");
+    assert.equal(typed.parent, "barGeo", name + " typed institution filter stays on the second row");
+    assert.ok(typed.hits.some((hit) => hit.id === MCD), name + " institution filter lists McDonald's: " + JSON.stringify(typed.hits));
+    assert.equal(typed.people.length, 0, name + " institution filter does not list people: " + JSON.stringify(typed.people));
+    assert.equal(typed.hits.some((hit) => hit.person === "1" || /^fec:|^bioguide:/.test(hit.id)), false, name + " institution filter rows are not people");
+
+    const org = await typeInstitution(page, "Harvard University");
+    assert.ok(org.hits.some((hit) => hit.id === HARVARD), name + " institution filter lists the organization Harvard University: " + JSON.stringify(org.hits));
+    const group = await typeInstitution(page, "Catholic Church");
+    assert.ok(group.hits.some((hit) => hit.id === CHURCH), name + " institution filter lists the institution Catholic Church: " + JSON.stringify(group.hits));
+    const tagged = await typeInstitution(page, "JetBlue");
+    assert.ok(tagged.hits.some((hit) => hit.id === JETBLUE), name + " institution filter lists JetBlue, typed as a company: " + JSON.stringify(tagged.hits));
+
     await boot(page, `${base}/?embed=1&rail=v5&dq=McDonald`);
     await page.waitForFunction(
       () => (document.getElementById("dq")?.value || "").includes("McDonald")
@@ -217,16 +253,37 @@ async function run(browserType, viewport, name) {
     );
     const dqUrl = await page.evaluate(() => ({
       dq: document.getElementById("dq")?.value || "",
+      parent: document.getElementById("instLbl")?.parentElement?.id || "",
       srch: document.body.classList.contains("srchfs"),
-      hits: [...document.querySelectorAll("#list li")].slice(0, 5).map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+      hits: [...document.querySelectorAll("#list li")].slice(0, 8).map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+      people: [...document.querySelectorAll("#list li")].filter((el) => /Darlene McDonald|Kristen McDonald Rivet/.test(el.innerText || "")).length,
     }));
-    assert.equal(dqUrl.dq, "McDonald", name + " ?dq= restores the institution field");
+    assert.equal(dqUrl.dq, "McDonald", name + " ?dq= restores the second-row institution field");
+    assert.equal(dqUrl.parent, "barGeo", name + " ?dq= restores into the second row");
     assert.equal(dqUrl.srch, false, name + " ?dq= does not open general search");
     assert.ok(dqUrl.hits.some((t) => /McDonald's/.test(t) && /Company/.test(t)), name + " ?dq= lists McDonald's: " + JSON.stringify(dqUrl.hits));
     assert.equal(dqUrl.hits.some((t) => /McDonald County|McDonald borough/.test(t)), false, name + " ?dq= does not search places");
+    assert.equal(dqUrl.people, 0, name + " ?dq= does not list people");
+
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.locator("#q").click({ force: true });
+    await page.locator("#q").fill("");
+    await page.locator("#q").type("McDonald", { delay: 12 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li, #listExtra li")].some((el) => /Darlene McDonald|Kristen McDonald Rivet/.test(el.innerText || "")),
+      { timeout: 15000 },
+    );
+    const general = await page.evaluate(() => ({
+      q: document.getElementById("q")?.value || "",
+      parent: document.getElementById("q")?.closest("#barSearch") ? "barSearch" : "",
+      text: [...document.querySelectorAll("#list li, #listExtra li")].map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()).join(" | "),
+    }));
+    assert.equal(general.q, "McDonald", name + " top Directory search keeps the typed text");
+    assert.equal(general.parent, "barSearch", name + " top Directory search stays on the top row");
+    assert.match(general.text, /Darlene McDonald|Kristen McDonald Rivet/, name + " general Directory search still returns people: " + general.text.slice(0, 240));
 
     assert.deepEqual(errors, [], name + " page errors");
-    console.log("PASS", name, { wheel: wheel.z1 - wheel.z0, rows: closed.rows.length });
+    console.log("PASS", name, { wheel: wheel.z1 - wheel.z0, rows: sheetClosed.rows.length });
   } finally {
     await browser.close();
     await server.close();
@@ -235,4 +292,3 @@ async function run(browserType, viewport, name) {
 
 await run(webkit, { width: 390, height: 844 }, "webkit-390");
 await run(chromium, { width: 1440, height: 900 }, "chromium-1440");
-void rowStyle;
