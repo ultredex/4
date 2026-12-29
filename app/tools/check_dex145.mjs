@@ -14,19 +14,19 @@ const pub = join(dirname(fileURLToPath(import.meta.url)), "../public");
 
 const files = {
   "app.js": {
-    bytes: 519983,
-    sha256: "7280580fc1174cb209511d28ec051e1ac5a77ffbb0f911e1ededc4ab92b95220",
-    blake3: "3ff382505fd15cfe1e399f8a0199567d",
+    bytes: 524022,
+    sha256: "ac9f0a9a7d9d88c7e7c03fa289eac0cddcb1fb4a62c651c414e50062d45c61a1",
+    blake3: "6aa59d75205fd63fb980d3ae8e2b2603",
   },
   "app.css": {
-    bytes: 128865,
-    sha256: "9bce8bf46e3e15d40a90a379e87070728257946e7a1b2edff86c5e7871ce4d81",
-    blake3: "13ff28cd0df50336baa132b848400c0e",
+    bytes: 135694,
+    sha256: "e02e1b3d75ee13164863226e8a86d5c35830f5794585c896a4de34e706b51feb",
+    blake3: "90f3726cfe41ea4c6d2f98d6ea5e437d",
   },
   "index.html": {
     bytes: 7580,
-    sha256: "e63252d5dab06412a0345694896cb49abb1357a0c3f80d1b3e56d2fef6163a6b",
-    blake3: "fa2a27e425d1504ad229437a7e398d67",
+    sha256: "f8d37a7f6796a0e2509dbeaf77db7465b1f1df345e686e6ce31e830e619c3d0a",
+    blake3: "3a9c5c91cc952f93de4b1dd1a314f409",
   },
   "candidates.json": {
     bytes: 202642,
@@ -46,13 +46,13 @@ const files = {
 };
 
 const links = {
-  "app.dex362.c87c4c34aa25f5a01a1566f963ae022c.js": {
-    bytes: 442049,
-    sha256: "845592f517dd59656e876e067bf3ce563d72af9e26a5fd411826b46ff1d5264d",
+  "app.dex362.54de2b0d6740f085d206719d18474fa0.js": {
+    bytes: 442425,
+    sha256: "447078723cd4dbda1b99c3f3d23ce3e75dc3a9fc28eda8585c8b749b298f66af",
   },
-  "app.dex361.e26e20c370e3ffeb2c6b495593bc7bca.css": {
-    bytes: 95606,
-    sha256: "496a8474c8d2703498d76f05e53926523e56acf9ea6bb7dd1a493600ce6c3249",
+  "app.dex361.190deccc5f973ee32a3afc998ff1c456.css": {
+    bytes: 99913,
+    sha256: "7201454a77e6ffac2cddb16c01dd3d58876d5c01d63df98e88b2d43384d95259",
   },
 };
 
@@ -104,7 +104,7 @@ const html = readFileSync(join(pub, "index.html"), "utf8");
 for (const name of Object.keys(links)) {
   if (!html.includes("/" + name)) bad(`index.html missing /${name}`);
 }
-if (!html.includes("<!-- dex362 -->")) bad("index.html missing dex362 marker");
+if (!html.includes("<!-- dex364 -->")) bad("index.html missing dex364 marker");
 const wadmName = "wadm.dex279.60c70c1416c04b38e3629cbee270d44c.js";
 const wadmBuf = readFileSync(join(pub, "wadm.js"));
 const wadmMd5 = createHash("md5").update(wadmBuf).digest("hex");
