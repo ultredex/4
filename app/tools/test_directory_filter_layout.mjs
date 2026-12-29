@@ -232,11 +232,32 @@ async function run(browserType, viewport, name) {
     }
 
     await boot(page, `${base}/?embed=1&rail=v5`);
-    const typed = await typeInstitution(page, "McDonald");
+    await page.locator("#instLbl").click({ force: true });
+    await page.locator("#dq").fill("");
+    await page.locator("#dq").type("McDonald", { delay: 12 });
+    await page.waitForFunction(
+      () => {
+        const ids = [...document.querySelectorAll("#list li[data-id]")].map((el) => el.dataset.id);
+        return ids.includes("wikidata:Q38076") && ids.includes("school:3905022") && ids.includes("school:2920610");
+      },
+      { timeout: 15000 },
+    );
+    const typed = await page.evaluate(() => ({
+      parent: document.getElementById("instLbl")?.parentElement?.id || "",
+      hits: [...document.querySelectorAll("#list li[data-id]")].map((el) => ({
+        id: el.dataset.id || "",
+        person: el.dataset.person || "",
+        text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+      })),
+      people: [...document.querySelectorAll("#list li")].filter((el) => /Darlene McDonald|Kristen McDonald Rivet/.test(el.innerText || "")).map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+    }));
     assert.equal(typed.parent, "barGeo", name + " typed institution filter stays on the second row");
     assert.ok(typed.hits.some((hit) => hit.id === MCD), name + " institution filter lists McDonald's: " + JSON.stringify(typed.hits));
+    assert.ok(typed.hits.some((hit) => hit.id === "school:3905022"), name + " institution filter lists McDonald Local School District: " + JSON.stringify(typed.hits));
+    assert.ok(typed.hits.some((hit) => hit.id === "school:2920610"), name + " institution filter lists McDonald County R-I School District: " + JSON.stringify(typed.hits));
     assert.equal(typed.people.length, 0, name + " institution filter does not list people: " + JSON.stringify(typed.people));
     assert.equal(typed.hits.some((hit) => hit.person === "1" || /^fec:|^bioguide:/.test(hit.id)), false, name + " institution filter rows are not people");
+    assert.equal(typed.hits.some((hit) => /^(county:|muni:|town:)/.test(hit.id) || /McDonald County(?! R-I)|McDonald borough|McDonald city|McDonald town|McDonald village/.test(hit.text)), false, name + " institution filter does not list governments: " + JSON.stringify(typed.hits));
 
     const org = await typeInstitution(page, "Harvard University");
     assert.ok(org.hits.some((hit) => hit.id === HARVARD), name + " institution filter lists the organization Harvard University: " + JSON.stringify(org.hits));
@@ -248,22 +269,26 @@ async function run(browserType, viewport, name) {
     await boot(page, `${base}/?embed=1&rail=v5&dq=McDonald`);
     await page.waitForFunction(
       () => (document.getElementById("dq")?.value || "").includes("McDonald")
-        && [...document.querySelectorAll("#list li[data-id]")].some((el) => el.dataset.id === "wikidata:Q38076"),
+        && ["wikidata:Q38076", "school:3905022", "school:2920610"].every((id) => [...document.querySelectorAll("#list li[data-id]")].some((el) => el.dataset.id === id)),
       { timeout: 15000 },
     );
     const dqUrl = await page.evaluate(() => ({
       dq: document.getElementById("dq")?.value || "",
       parent: document.getElementById("instLbl")?.parentElement?.id || "",
       srch: document.body.classList.contains("srchfs"),
-      hits: [...document.querySelectorAll("#list li")].slice(0, 8).map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+      hits: [...document.querySelectorAll("#list li")].map((el) => (el.innerText || "").replace(/\s+/g, " ").trim()),
+      ids: [...document.querySelectorAll("#list li[data-id]")].map((el) => el.dataset.id || ""),
       people: [...document.querySelectorAll("#list li")].filter((el) => /Darlene McDonald|Kristen McDonald Rivet/.test(el.innerText || "")).length,
     }));
     assert.equal(dqUrl.dq, "McDonald", name + " ?dq= restores the second-row institution field");
     assert.equal(dqUrl.parent, "barGeo", name + " ?dq= restores into the second row");
     assert.equal(dqUrl.srch, false, name + " ?dq= does not open general search");
     assert.ok(dqUrl.hits.some((t) => /McDonald's/.test(t) && /Company/.test(t)), name + " ?dq= lists McDonald's: " + JSON.stringify(dqUrl.hits));
-    assert.equal(dqUrl.hits.some((t) => /McDonald County|McDonald borough/.test(t)), false, name + " ?dq= does not search places");
+    assert.equal(dqUrl.hits.some((t) => /McDonald County(?! R-I)|McDonald borough|McDonald city|McDonald town|McDonald village/.test(t)), false, name + " ?dq= does not list governments");
     assert.equal(dqUrl.people, 0, name + " ?dq= does not list people");
+    assert.ok(dqUrl.ids.includes("school:3905022"), name + " ?dq= lists McDonald Local School District: " + JSON.stringify(dqUrl.ids));
+    assert.ok(dqUrl.ids.includes("school:2920610"), name + " ?dq= lists McDonald County R-I School District: " + JSON.stringify(dqUrl.ids));
+    assert.equal(dqUrl.ids.some((id) => /^(county:|muni:|town:)/.test(id)), false, name + " ?dq= does not list government ids: " + JSON.stringify(dqUrl.ids));
 
     await boot(page, `${base}/?embed=1&rail=v5`);
     await page.locator("#q").click({ force: true });
