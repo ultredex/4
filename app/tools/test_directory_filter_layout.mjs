@@ -255,6 +255,26 @@ async function run(browserType, viewport, name) {
     assert.ok(typed.hits.some((hit) => hit.id === MCD), name + " institution filter lists McDonald's: " + JSON.stringify(typed.hits));
     assert.ok(typed.hits.some((hit) => hit.id === "school:3905022"), name + " institution filter lists McDonald Local School District: " + JSON.stringify(typed.hits));
     assert.ok(typed.hits.some((hit) => hit.id === "school:2920610"), name + " institution filter lists McDonald County R-I School District: " + JSON.stringify(typed.hits));
+    const logos = await page.evaluate(() => {
+      const read = (id) => {
+        const li = document.querySelector(`#list li[data-id="${id}"]`);
+        const img = li?.querySelector("img");
+        return {
+          id,
+          img: img ? (img.getAttribute("src") || img.getAttribute("data-src") || "") : "",
+          svg: !!li?.querySelector("svg"),
+        };
+      };
+      return ["wikidata:Q38076", "school:3905022", "school:2920610", "wikidata:Q12061542"].map(read);
+    });
+    const arches = "/img/logos/mcdonalds-golden-arches.svg";
+    assert.equal(logos.find((row) => row.id === "wikidata:Q38076")?.img, arches, name + " McDonald's row uses the golden arches logo: " + JSON.stringify(logos));
+    assert.equal(logos.find((row) => row.id === "wikidata:Q12061542")?.img, arches, name + " McDonald's Israel uses the McDonald's logo from its brand link: " + JSON.stringify(logos));
+    for (const id of ["school:3905022", "school:2920610"]) {
+      const row = logos.find((item) => item.id === id);
+      assert.equal(row?.img, "", name + " school district keeps the school icon: " + JSON.stringify(row));
+      assert.equal(row?.svg, true, name + " school district row draws the school icon: " + JSON.stringify(row));
+    }
     assert.equal(typed.people.length, 0, name + " institution filter does not list people: " + JSON.stringify(typed.people));
     assert.equal(typed.hits.some((hit) => hit.person === "1" || /^fec:|^bioguide:/.test(hit.id)), false, name + " institution filter rows are not people");
     assert.equal(typed.hits.some((hit) => /^(county:|muni:|town:)/.test(hit.id) || /McDonald County(?! R-I)|McDonald borough|McDonald city|McDonald town|McDonald village/.test(hit.text)), false, name + " institution filter does not list governments: " + JSON.stringify(typed.hits));
@@ -306,6 +326,31 @@ async function run(browserType, viewport, name) {
     assert.equal(general.q, "McDonald", name + " top Directory search keeps the typed text");
     assert.equal(general.parent, "barSearch", name + " top Directory search stays on the top row");
     assert.match(general.text, /Darlene McDonald|Kristen McDonald Rivet/, name + " general Directory search still returns people: " + general.text.slice(0, 240));
+    const searchLogos = await page.evaluate(() => {
+      const read = (id) => {
+        const li = document.querySelector(`#list li[data-id="${id}"], #listExtra li[data-id="${id}"]`);
+        const img = li?.querySelector("img");
+        return img ? (img.getAttribute("src") || img.getAttribute("data-src") || "") : "";
+      };
+      return { mcdonalds: read("wikidata:Q38076"), israel: read("wikidata:Q12061542") };
+    });
+    assert.equal(searchLogos.mcdonalds, "/img/logos/mcdonalds-golden-arches.svg", name + " top search McDonald's uses the golden arches logo");
+    assert.equal(searchLogos.israel, "/img/logos/mcdonalds-golden-arches.svg", name + " top search McDonald's Israel uses the McDonald's logo");
+    await page.evaluate(() => {
+      const q = document.getElementById("q");
+      q.value = "CVS Pharmacy y";
+      q.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li[data-id]")].some((el) => el.dataset.id === "wikidata:Q136695801"),
+      { timeout: 15000 },
+    );
+    const cvs = await page.evaluate(() => {
+      const li = document.querySelector('#list li[data-id="wikidata:Q136695801"]');
+      const img = li?.querySelector("img");
+      return img ? (img.getAttribute("src") || img.getAttribute("data-src") || "") : "";
+    });
+    assert.match(cvs, /CVS_Logo_2016/, name + " a brand_of child with no logo of its own uses the parent brand logo: " + cvs);
 
     assert.deepEqual(errors, [], name + " page errors");
     console.log("PASS", name, { wheel: wheel.z1 - wheel.z0, rows: sheetClosed.rows.length });
