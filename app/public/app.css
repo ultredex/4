@@ -2245,6 +2245,12 @@ html body.d096.udx-inline-geo #barSearch > #th1,
 html body.d096.udx-inline-geo #barSearch > #instLbl {
   visibility: hidden !important;
 }
+/* After a company is picked, the top search row keeps that name while the
+   place field is open. The second row stays the place. */
+html body.d096.orgsel.udx-inline-geo #barSearch > #th1,
+html body.d096.orgsel.udx-inline-geo #barSearch > #instLbl {
+  visibility: visible !important;
+}
 html body.d096.udx-inline-geo #barBottom #geoMenu,
 html body.d096.udx-inline-geo #geoMenu {
   top: 56px !important;

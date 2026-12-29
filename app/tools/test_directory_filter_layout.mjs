@@ -60,15 +60,41 @@ async function run(browserType, viewport, name) {
   const base = `http://127.0.0.1:${server.port}`;
   try {
     await boot(page, `${base}/?embed=1&rail=v5`);
-    await page.evaluate(() => window.__udxEt("18"));
-    await page.waitForTimeout(500);
     await pickMcDonalds(page);
     await page.waitForTimeout(600);
+
+    await page.locator("#geoLbl").click({ force: true });
+    await page.waitForTimeout(250);
+    await page.locator("#gqBar").fill("");
+    await page.locator("#gqBar").type("Indiana", { delay: 12 });
+    await page.waitForTimeout(500);
+    const typingPlace = await page.evaluate(() => {
+      const inst = document.getElementById("instLbl");
+      const sum = document.getElementById("instSum");
+      return {
+        inst: (sum?.textContent || "").trim(),
+        vis: inst ? getComputedStyle(inst).visibility : "",
+        parent: inst?.parentElement?.id || "",
+        typed: document.getElementById("gqBar")?.value || "",
+      };
+    });
+    assert.match(typingPlace.inst, /McDonald/, name + " typing a place keeps McDonald's on the top row");
+    assert.equal(typingPlace.vis, "visible", name + " top-row company stays visible while the place field is open");
+    assert.equal(typingPlace.parent, "barSearch", name + " company stays on the top search row while typing a place");
+    assert.match(typingPlace.typed, /Indiana/, name + " second row is the place field");
+
+    await page.locator("#gqBar").press("Enter");
+    await page.waitForFunction(
+      () => (document.getElementById("geoSum")?.textContent || "").trim() === "Indiana",
+      { timeout: 8000 },
+    );
+    await page.waitForTimeout(400);
 
     const picked = await page.evaluate(() => ({
       inst: (document.getElementById("instSum")?.textContent || "").trim(),
       geo: (document.getElementById("geoSum")?.textContent || "").trim(),
       instParent: document.getElementById("instLbl")?.parentElement?.id || "",
+      instVis: getComputedStyle(document.getElementById("instLbl")).visibility,
       rows: (() => {
         const rows = [...document.querySelectorAll("#locList .lrow")].filter((el) => el.getBoundingClientRect().height > 8).slice(0, 6);
         return rows.map((el) => {
@@ -85,6 +111,7 @@ async function run(browserType, viewport, name) {
     assert.match(picked.inst, /McDonald/, name + " top row keeps McDonald's");
     assert.equal(picked.geo, "Indiana", name + " second row stays the place");
     assert.equal(picked.instParent, "barSearch", name + " company stays on the top search row");
+    assert.equal(picked.instVis, "visible", name + " company name stays visible after the place is picked");
     assert.ok(picked.rows.length >= 3, name + " location rows render");
     for (const row of picked.rows) {
       assert.equal(row.h, 52, name + " aligned location row height " + JSON.stringify(row));
@@ -161,6 +188,26 @@ async function run(browserType, viewport, name) {
     assert.ok(wheel.z1 > wheel.z0 + 0.05, name + " wheel zoomed in: " + JSON.stringify(wheel));
     assert.equal(wheel.dragging, false, name + " grab cursor does not stick after wheel");
     assert.notEqual(wheel.cursor, "grabbing", name + " cursor is not stuck grabbing");
+
+    if (viewport.width >= 900) {
+      const box = await page.locator("#map").boundingBox();
+      const zBefore = await page.evaluate(() => window.__map.getZoom());
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
+      await page.mouse.wheel(0, -240);
+      await page.waitForTimeout(200);
+      const wheeled = await page.evaluate(() => window.__map.getZoom());
+      assert.ok(wheeled > zBefore + 0.05, name + " mouse wheel zooms the map");
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height * 0.45 + 20);
+      await page.mouse.up();
+      await page.mouse.move(box.x + 8, box.y + 8);
+      const cursor = await page.evaluate(() => {
+        const root = window.__map.getContainer();
+        return { cursor: getComputedStyle(root).cursor, dragging: root.classList.contains("leaflet-dragging") };
+      });
+      assert.equal(cursor.dragging, false, name + " grab cursor releases after drag");
+      assert.notEqual(cursor.cursor, "grabbing", name + " cursor is not stuck grabbing after drag");
+    }
 
     await boot(page, `${base}/?embed=1&rail=v5&dq=McDonald`);
     await page.waitForFunction(
