@@ -1017,9 +1017,6 @@ body.d096 #lyrRow .lbtn.round-slot {
   position: fixed !important;
 }
 @media (max-width: 359px) {
-  body.d096 #rail2:has(#lyrRow:not([hidden])) {
-    right: calc(4px + var(--sar, 0px)) !important;
-  }
   body.d096 #rail2 #lyrRow.xrow {
     gap: 4px !important;
     right: calc(100% + 4px) !important;
@@ -1269,11 +1266,6 @@ html body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
   html body.d096.d096 #rail2,
   html body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
     bottom: calc(var(--bot) + 23px) !important;
-  }
-}
-@media (max-width: 359px) {
-  html body.d096.d096 #rail2:has(#lyrRow:not([hidden])) {
-    right: calc(4px + var(--sar, 0px)) !important;
   }
 }
 html body.d096.d096 #rail2 .fmwrap,
