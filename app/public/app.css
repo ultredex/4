@@ -1322,13 +1322,36 @@ html body.d096.listv.orgsel:not(.srchfs):not(.geofs):not(.fltfs) #barCat {
   display: none !important;
 }
 
-/* Location rows carry no icon (the gutter is reserved, not a logo). The
-   filter sheet already pads them to x=54. List view opened from the map,
-   the directory, or after closing #bInst was still on the 12px row inset,
-   so Phoenix / Surprise / Glendale sat on the left edge. */
+/* Location rows use the aligned small-logo style in every list, including
+   the sheet closed by #bInst. The 30px mark and 12px inset match the
+   filter sheet the owner picked. */
 html body.d096 #locList .lrow {
   gap: 0 !important;
-  padding-left: 54px !important;
+  padding-left: 12px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+}
+html body.d096 #locList .lrow .th,
+html body.d096 #locList .lrow .th.org {
+  display: inline-flex !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  margin: 0 12px 0 0 !important;
+}
+html body.d096 #locList .lrow .th img {
+  width: 30px !important;
+  height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  object-fit: contain !important;
+}
+html body.d096 #locList .lrow .nm {
+  font-weight: 400 !important;
+  font-size: 16px !important;
 }
 html body.d096.listv #locList .rk,
 html body.d096.locv #locList .rk {
