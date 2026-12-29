@@ -294,7 +294,30 @@ async function run(browserType, viewport, name) {
     assert.ok(countyHit, name + " institution filter lists Miami-Dade County: " + JSON.stringify(county.hits));
     assert.match(countyHit.text, /County/, name + " Miami-Dade County is labeled as the county government: " + countyHit.text);
     assert.equal(county.people.length, 0, name + " county search lists no people");
+    const countyIcon = await page.evaluate(() => {
+      const li = document.querySelector('#list li[data-id="county:12086"]');
+      const img = li?.querySelector("img");
+      return {
+        star: !!li?.querySelector(".star, [data-star='1']"),
+        src: img ? img.getAttribute("src") || img.getAttribute("data-src") || "" : "",
+        html: li?.querySelector(".th")?.innerHTML || "",
+      };
+    });
+    assert.equal(countyIcon.star, false, name + " Miami-Dade County does not use the Geo star: " + countyIcon.html.slice(0, 180));
+    assert.match(countyIcon.src, /Seal_of_Miami_Dade_County/, name + " Miami-Dade County shows its seal: " + countyIcon.src);
 
+    const house = await typeInstitution(page, "AL State House District 1");
+    assert.equal(house.hits.some((hit) => hit.id === "sldl:01001" || /state_house|State House/.test(hit.text)), false, name + " institution filter leaves out state House districts: " + JSON.stringify(house.hits));
+    await boot(page, `${base}/?embed=1&rail=v5`);
+    await page.locator("#bSearch").click({ force: true });
+    await page.locator("#q").fill("AL State House District 1");
+    await page.locator("#q").dispatchEvent("input");
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#list li[data-id], #listExtra li[data-id]")].some((el) => el.dataset.id === "sldl:01001"),
+      { timeout: 15000 },
+    );
+
+    await boot(page, `${base}/?embed=1&rail=v5`);
     const city = await typeInstitution(page, "Philadelphia city");
     const cityHit = city.hits.find((hit) => hit.id === "muni:place:4260000");
     assert.ok(cityHit, name + " institution filter lists Philadelphia city: " + JSON.stringify(city.hits));
