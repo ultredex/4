@@ -2484,3 +2484,27 @@ html body.d096 #barSearch > #dexBtn,
 html body.d096 #barSearch > .menuwrap {
   display: none !important;
 }
+
+/* Standalone Directory: tapping the second-row institution field opens
+   body.fltfs.udx-inline-inst. The hierarchy stack ("All") was inserted under
+   the search row, #barGeo stayed on the fltfs second-row slot, and the list
+   started under the stack, so the open institution field covered the first
+   result name. Keep search and institution where the closed Directory draws
+   them, hide the stack for this inline field, and start the list under the
+   institution row. ?embed=1 already does this. The rules apply only while
+   the institution field is typing, so the #bInst hierarchy stack stays. */
+html:not(.udx-embed) body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #udxInstStack {
+  display: none !important;
+}
+html:not(.udx-embed) body.d096.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #barGeo,
+html:not(.udx-embed) body.d096.d096.listv.fltfs.udx-inline-inst:has(#instLbl.typing) #barGeo {
+  display: flex !important;
+  top: calc(var(--sat) + 56px) !important;
+  height: 50px !important;
+  min-height: 50px !important;
+}
+html:not(.udx-embed) body.d096.d096.listv.fltfs.udx-inst-stack.udx-inline-inst:has(#instLbl.typing) #panel,
+html:not(.udx-embed) body.d096.d096.fltfs.udx-inst-stack.udx-inline-inst:has(#instLbl.typing) #panel,
+html:not(.udx-embed) body.d096.d096.listv.fltfs.udx-inline-inst:has(#instLbl.typing) .panel {
+  top: calc(var(--sat) + 56px + 50px + 8px) !important;
+}
