@@ -62,8 +62,8 @@ if [ "$nflags" -lt 246 ]; then
   echo "country flag copy looks short: $nflags pngs" >&2
   exit 1
 fi
-# dex185 brand marks. Additive: a stage can already hold a logo this tree
-# does not (the Starbucks siren) and that file stays.
+# dex185 brand marks, including the Starbucks siren. Copy every committed
+# file under img/logos so a fresh stage serves the same listing icons.
 if [ ! -d "$ROOT/app/public/img/logos" ]; then
   echo "missing brand logos: $ROOT/app/public/img/logos" >&2
   exit 1

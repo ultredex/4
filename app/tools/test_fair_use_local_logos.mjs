@@ -37,6 +37,7 @@ assert.equal(Object.keys(map).length, 38, "local logo map size");
 assert.equal(map["wikidata:Q37158"], "/img/logos/starbucks-siren.svg");
 assert.equal(map["wikidata:Q38076"], "/img/logos/mcdonalds-golden-arches.svg");
 assert.equal(map["wikidata:Q5936320"], "/img/logos/wawa-logo.6f7bd93d.svg");
+assert.equal(existsSync(join(pub, "img/logos/starbucks-siren.svg")), true, "starbucks-siren.svg missing");
 assert.equal(map["wikidata:Q1825730"], undefined, "InterContinental is not in the index");
 
 for (const [id, logo] of BRANDS) {

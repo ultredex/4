@@ -16,13 +16,7 @@ assert.match(app, /function _udxLocalLogo\(t\)/);
 assert.match(app, /mcdonalds-golden-arches\.svg/);
 assert.match(app, /starbucks-siren\.svg/);
 
-// The siren is a stage-only file. Serve a stand-in so a 404 does not
-// replace #th2 with the generic icon before the assertion reads it.
-const server = await startServer({
-  overlays: {
-    [SBX]: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>'),
-  },
-});
+const server = await startServer();
 const page = await openPage(server.port, { find: false });
 
 function sleep(ms) {
