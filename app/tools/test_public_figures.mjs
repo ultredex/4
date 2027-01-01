@@ -1,0 +1,127 @@
+// Directory public figures: Cabinet, Supreme Court, and Fed Chair join the
+// people pipeline with photo, title, institution, and location. The institution
+// filter still lists institutions, and a selected institution lists its people.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { loadPins } from "./fetch_cand_photos.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const pub = join(root, "app/public");
+const read = (p) => JSON.parse(readFileSync(p, "utf8"));
+const doc = read(join(pub, "public-figures.json"));
+const base = read(join(pub, "candidates.json"));
+const mayor = read(join(pub, "mayor-candidates.json"));
+const { man } = loadPins(pub);
+const js = readFileSync(join(pub, "app.js"), "utf8");
+
+assert.equal(doc.v, 1);
+assert.equal(doc.people, 31);
+assert.equal(doc.rows.length, 31);
+assert.equal(doc.with_thumb, 31);
+const ids = new Set();
+for (const r of doc.rows) {
+  assert.ok(!ids.has(r.id), r.id);
+  ids.add(r.id);
+  assert.ok(r.n && r.title && r.institution && r.location && r.line, r.id);
+  assert.match(r.line, new RegExp(r.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(r.line, new RegExp(r.institution.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(r.line, new RegExp(r.location.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.equal(r.th, "/img/people/public/" + r.id.slice(3) + ".webp");
+  assert.ok(r.lic && r.credit && r.psrc && r.src, r.id);
+  assert.equal(existsSync(join(pub, r.th.slice(1))), true, r.th);
+}
+for (const name of ["Marco Rubio", "John G. Roberts, Jr.", "Kevin Warsh"]) {
+  assert.ok(doc.rows.some((r) => r.n === name), name);
+}
+assert.ok(doc.rows.find((r) => r.n === "John G. Roberts, Jr.").al.includes("John Roberts"));
+assert.equal(base.rows.some((r) => r.n === "Marco Rubio"), true, "existing Marco Rubio candidate stays");
+
+assert.match(js, /A\("\/public-figures.json"\)/);
+assert.match(js, /https:\/\/v4a\.ge0r9b\.workers\.dev\/ultredex-share\/public-figures\.json/);
+assert.match(js, /function udxPeopleHtml\(\)\{let typed=/);
+assert.equal(js.includes('function udxPeopleHtml(){return"";'), false);
+assert.match(js, /if\(typed\)return""/);
+
+const start = js.indexOf("var uvDoc=null");
+const end = js.indexOf("var ut=[],Z,T=new Map", start);
+assert.ok(start >= 0 && end > start);
+const files = {
+  "/candidates.json": base,
+  "/cand-photos.json": man,
+  "/img/cand/fallback.json": [],
+  "/mayor-candidates.json": mayor,
+  "/public-figures.json": doc,
+};
+function context(data, extra = {}) {
+  const box = {
+    Pt: [], gt: true, Br: null, i: { view: "people", q: "", open: "" },
+    k: null, To: false, R: [],
+    I: (s) => String(s || "").toLowerCase(),
+    A: async (u) => { if (!(u in data)) throw new Error("missing " + u); return structuredClone(data[u]); },
+    fetch: async () => ({ ok: false }),
+    console: { warn() {} },
+    ...extra,
+  };
+  vm.createContext(box);
+  vm.runInContext(js.slice(start, end), box);
+  return box;
+}
+
+const box = context(files);
+await box.uvCands(true);
+assert.equal(box.Pt.length, base.rows.length + mayor.rows.length + doc.rows.length);
+box.uvApply();
+assert.equal(box.Pt.length, base.rows.length + mayor.rows.length + doc.rows.length, "applying twice does not duplicate rows");
+
+for (const r of doc.rows) {
+  const row = box.Pt.find((p) => p.i === r.id);
+  assert.ok(row, r.id);
+  assert.equal(row.n, r.n);
+  assert.equal(row.th, r.th);
+  assert.equal(row.r, r.line);
+  assert.equal(row.inst, r.institution);
+  const profile = await box.uvProf(r.id);
+  assert.equal(profile.name, r.n);
+  assert.equal(profile.dir, r.line);
+  assert.equal(profile.thumb.url, r.th);
+  assert.equal(profile.thumb.license, r.lic);
+  assert.equal(profile.thumb.attribution, r.credit);
+  assert.equal(profile.roles[0].title, r.title);
+}
+
+const rubio = box.Pt.find((p) => p.i === "pf:marco-rubio");
+assert.match(rubio.r, /Secretary of State/);
+assert.match(rubio.r, /U\.S\. Department of State/);
+assert.match(rubio.r, /Washington, DC/);
+assert.equal(box.Pt.some((p) => p.i === "bioguide:R000595"), true, "Marco Rubio senator row stays");
+
+const remote = {
+  ...doc,
+  rows: doc.rows.map((r) => ({ ...r, th: "https://v4a.ge0r9b.workers.dev" + r.th })),
+};
+const shared = context(files, {
+  fetch: async () => ({ ok: true, json: async () => structuredClone(remote) }),
+});
+await shared.uvCands(true);
+assert.equal(shared.Pt.find((p) => p.i === "pf:kevin-warsh").th, "/img/people/public/kevin-warsh.webp");
+assert.equal(shared.uvDoc.rows.filter((r) => String(r.id).startsWith("pf:")).length, 31);
+
+box.uvPfInstEnsure();
+const scotus = box.R.find((r) => r.n === "Supreme Court of the United States");
+assert.ok(scotus, "Supreme Court institution stub is listed");
+assert.equal(scotus.f, "government");
+const justices = box.Pt.filter((p) => box.uvPfAt(scotus, p));
+assert.equal(justices.length, 9);
+assert.ok(justices.every((p) => /Supreme Court/.test(p.r)));
+const state = box.R.find((r) => r.n === "U.S. Department of State");
+assert.equal(box.Pt.filter((p) => box.uvPfAt(state, p)).map((p) => p.n).includes("Marco Rubio"), true);
+const fed = box.R.find((r) => /Federal Reserve/.test(r.n));
+assert.equal(box.Pt.filter((p) => box.uvPfAt(fed, p)).map((p) => p.n).includes("Kevin Warsh"), true);
+
+const prepare = readFileSync(join(root, "deploy/prepare-worker-assets.sh"), "utf8");
+assert.match(prepare, /public-figures\.json/);
+assert.match(prepare, /img\/people\/public/);
+console.log("public figures: " + doc.rows.length + " people, " + doc.with_thumb + " photos");
