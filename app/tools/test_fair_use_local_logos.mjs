@@ -33,7 +33,8 @@ const BRANDS = [
 const local = app.match(/function _udxLocalLogo\(t\)\{let e=(\{.*?\});/);
 assert.ok(local, "local logo map missing");
 const map = JSON.parse(local[1]);
-assert.equal(Object.keys(map).length, 38, "local logo map size");
+assert.equal(Object.keys(map).length, 39, "local logo map size");
+assert.equal(map["county:72054"], "/img/logos/florida-municipio-pr-seal.f4d534af.svg");
 assert.equal(map["wikidata:Q37158"], "/img/logos/starbucks-siren.svg");
 assert.equal(map["wikidata:Q38076"], "/img/logos/mcdonalds-golden-arches.svg");
 assert.equal(map["wikidata:Q5936320"], "/img/logos/wawa-logo.6f7bd93d.svg");
