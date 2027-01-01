@@ -45,6 +45,9 @@ app/public/muni-gov/
 # ZIP1/ZIP2 outlines. Built by tools/postal/build_zip_tiers.py. Not committed.
 app/public/geo/uszip*.json.gz
 
+# US ZCTA5 outline PMTiles. Built by tools/postal/build_us_zcta_pmtiles.sh.
+data/postal/zcta-pmtiles/
+
 # Fetched ZCTA pin (ge0r9b/v3 v3/app/public/data/uszcta.js). Not committed.
 data/postal/cache/
 
