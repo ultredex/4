@@ -67,7 +67,7 @@ function context(data) {
 }
 const box = context(files);
 await box.uvCands(true);
-assert.equal(box.Pt.length, base.rows.length + doc.rows.length);
+assert.equal(box.Pt.length, base.rows.length + doc.rows.length, "missing public-figures.json does not drop mayor rows");
 box.uvApply();
 assert.equal(box.Pt.length, base.rows.length + doc.rows.length, "applying twice does not duplicate rows");
 for (const r of doc.rows) {

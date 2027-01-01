@@ -205,6 +205,19 @@ find "$STAGE/img/cand" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 cp -a "$ROOT/app/public/img/cand/." "$STAGE/img/cand/"
 cp "$ROOT/app/public/cand-photos.json" "$STAGE/cand-photos.json"
 cp "$ROOT/app/public/mayor-candidates.json" "$STAGE/mayor-candidates.json"
+# Public figures share: local catalog and portraits until v4 publishes
+# /ultredex-share/public-figures.json. Keep license and credit on each row.
+if [ ! -f "$ROOT/app/public/public-figures.json" ]; then
+  echo "missing public figures catalog: $ROOT/app/public/public-figures.json" >&2
+  exit 1
+fi
+cp "$ROOT/app/public/public-figures.json" "$STAGE/public-figures.json"
+if [ ! -d "$ROOT/app/public/img/people/public" ]; then
+  echo "missing public figure portraits: $ROOT/app/public/img/people/public" >&2
+  exit 1
+fi
+mkdir -p "$STAGE/img/people/public"
+cp -a "$ROOT/app/public/img/people/public/." "$STAGE/img/people/public/"
 if grep -q 'Accept-Ranges:' "$STAGE/_headers"; then
   echo "_headers still advertises Accept-Ranges after copy" >&2
   exit 1
