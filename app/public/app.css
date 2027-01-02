@@ -2517,6 +2517,41 @@ html:not(.udx-embed) body.d096.d096.listv.fltfs.udx-inline-inst:has(#instLbl.typ
   top: calc(var(--sat) + 56px + 50px + 8px) !important;
 }
 
+/* FIX-87: the Directory header is the 49px search row and the 50px second
+   row at y=56. List panel top and the open place menu still used the old
+   64px bars (--bar * 2 + --gap), so a gray band sat above All countries
+   and the place menu left map strips under All countries and above the
+   place field. Seat both on the visible header bottom (106px) and on the
+   place bar. An empty #listHead, including the empty #ptsNote span,
+   collapses to no height, background, or border. Buttons stay put. */
+html body.d096.listv:not(.srchfs):not(.geofs):not(.fltfs) #panel,
+html body.d096.listv:not(.srchfs):not(.geofs):not(.fltfs) .panel {
+  top: calc(var(--sat) + 106px) !important;
+}
+html body.d096 #listHead:empty,
+html body.d096 #listHead:not(:has(> :not(:empty))) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html body.d096.geofs #geofs {
+  top: calc(var(--sat) + 106px) !important;
+  max-height: none !important;
+}
+html:not(.udx-embed) body.d096.geofs #geofs {
+  bottom: calc(var(--sab) + 102px) !important;
+}
+html.udx-embed:not(.udx-embed-slot) body.d096.geofs #geofs {
+  bottom: calc(var(--sab) + 50px) !important;
+}
+html.udx-embed.udx-embed-slot body.d096.geofs #geofs {
+  bottom: calc(var(--sab) + 54px) !important;
+}
+
 /* FIX-88: #bInst opens the org-structure menu. Full screen between the
    header and the tab bar, no map, dark button. Type-ahead stays on the field. */
 html body.d096.udx-inst-structure #bInst,
