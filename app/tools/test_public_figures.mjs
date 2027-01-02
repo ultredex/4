@@ -1,6 +1,7 @@
-// Directory public figures: Cabinet, Supreme Court, and Fed Chair join the
-// people pipeline with photo, title, institution, and location. The institution
-// filter still lists institutions, and a selected institution lists its people.
+// Directory public figures: Cabinet, Supreme Court, Fed Board, White House
+// Chief of Staff, UN representative, and Joint Chiefs join the people pipeline
+// with photo, title, institution, and location. The institution filter still
+// lists institutions, and a selected institution lists its people.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,9 +19,9 @@ const { man } = loadPins(pub);
 const js = readFileSync(join(pub, "app.js"), "utf8");
 
 assert.equal(doc.v, 1);
-assert.equal(doc.people, 31);
-assert.equal(doc.rows.length, 31);
-assert.equal(doc.with_thumb, 31);
+assert.equal(doc.people, 46);
+assert.equal(doc.rows.length, 46);
+assert.equal(doc.with_thumb, 46);
 const ids = new Set();
 for (const r of doc.rows) {
   assert.ok(!ids.has(r.id), r.id);
@@ -31,11 +32,21 @@ for (const r of doc.rows) {
   assert.match(r.line, new RegExp(r.location.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.equal(r.th, "/img/people/public/" + r.id.slice(3) + ".webp");
   assert.ok(r.lic && r.credit && r.psrc && r.src, r.id);
+  assert.ok(Array.isArray(r.al) && Array.isArray(r.o) && r.o.includes("public") && r.srcn, r.id);
   assert.equal(existsSync(join(pub, r.th.slice(1))), true, r.th);
 }
-for (const name of ["Marco Rubio", "John G. Roberts, Jr.", "Kevin Warsh"]) {
+for (const name of [
+  "Marco Rubio", "John G. Roberts, Jr.", "Kevin Warsh",
+  "Philip N. Jefferson", "Michelle W. Bowman", "Christopher J. Waller",
+  "Lisa D. Cook", "Michael S. Barr", "Stephen Miller", "Mike Waltz",
+  "Dan Caine", "Christopher J. Mahoney", "Christopher C. LaNeve",
+  "Daryl Caudle", "Kenneth S. Wilsbach", "Eric M. Smith",
+  "Douglas A. Schiess", "Steven S. Nordhaus",
+]) {
   assert.ok(doc.rows.some((r) => r.n === name), name);
 }
+assert.equal(doc.rows.find((r) => r.n === "Kevin Warsh").title, "Chairman");
+assert.equal(doc.rows.find((r) => r.n === "Mike Waltz").location, "New York, NY");
 assert.ok(doc.rows.find((r) => r.n === "John G. Roberts, Jr.").al.includes("John Roberts"));
 assert.equal(base.rows.some((r) => r.n === "Marco Rubio"), true, "existing Marco Rubio candidate stays");
 
@@ -107,7 +118,10 @@ const shared = context(files, {
 });
 await shared.uvCands(true);
 assert.equal(shared.Pt.find((p) => p.i === "pf:kevin-warsh").th, "/img/people/public/kevin-warsh.webp");
-assert.equal(shared.uvDoc.rows.filter((r) => String(r.id).startsWith("pf:")).length, 31);
+assert.equal(shared.Pt.find((p) => p.i === "pf:kevin-warsh").r.includes("Chairman"), true);
+assert.equal(shared.uvDoc.rows.filter((r) => String(r.id).startsWith("pf:")).length, 46);
+assert.ok(shared.uvDoc.rows.find((r) => r.id === "pf:john-g-roberts-jr").al.includes("John Roberts"));
+assert.equal(shared.uvDoc.rows.find((r) => r.id === "pf:philip-jefferson").srcn, "Board of Governors of the Federal Reserve System");
 
 box.uvPfInstEnsure();
 const scotus = box.R.find((r) => r.n === "Supreme Court of the United States");
@@ -119,7 +133,15 @@ assert.ok(justices.every((p) => /Supreme Court/.test(p.r)));
 const state = box.R.find((r) => r.n === "U.S. Department of State");
 assert.equal(box.Pt.filter((p) => box.uvPfAt(state, p)).map((p) => p.n).includes("Marco Rubio"), true);
 const fed = box.R.find((r) => /Federal Reserve/.test(r.n));
-assert.equal(box.Pt.filter((p) => box.uvPfAt(fed, p)).map((p) => p.n).includes("Kevin Warsh"), true);
+const fedPeople = box.Pt.filter((p) => box.uvPfAt(fed, p)).map((p) => p.n);
+assert.equal(fedPeople.includes("Kevin Warsh"), true);
+assert.equal(fedPeople.includes("Philip N. Jefferson"), true);
+assert.equal(fedPeople.length, 6);
+const chiefs = box.R.find((r) => r.n === "Joint Chiefs of Staff");
+assert.ok(chiefs, "Joint Chiefs institution stub is listed");
+assert.equal(box.Pt.filter((p) => box.uvPfAt(chiefs, p)).map((p) => p.n).includes("Dan Caine"), true);
+const un = box.R.find((r) => r.n === "United States Mission to the United Nations");
+assert.equal(box.Pt.filter((p) => box.uvPfAt(un, p)).map((p) => p.n).includes("Mike Waltz"), true);
 
 const prepare = readFileSync(join(root, "deploy/prepare-worker-assets.sh"), "utf8");
 assert.match(prepare, /public-figures\.json/);
