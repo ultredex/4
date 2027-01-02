@@ -58,6 +58,8 @@ try {
     const li = [...document.querySelectorAll("#list li[data-id]:not([data-self])")].find((el) => ((el.querySelector(".nm") || {}).textContent || "").trim() === "Marriott");
     li?.click();
   });
+  await page.waitForTimeout(200);
+  await page.locator("#bInst").click();
   await page.waitForFunction(() => [...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim()).join(">") === "All>Companies>Marriott", null, { timeout: 8000 });
   const parent = await page.evaluate(() => ({
     stack: [...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim()),
@@ -69,6 +71,8 @@ try {
   assert.ok(parent.kids.includes("Courtyard by Marriott"), "subsidiaries missing " + parent.kids.slice(0, 6).join(", "));
 
   await page.evaluate(() => document.querySelector("#list li[data-self]")?.click());
+  await page.waitForTimeout(200);
+  if (!(await page.evaluate(() => document.body.classList.contains("fltfs")))) await page.locator("#bInst").click();
   await page.waitForFunction(() => document.querySelectorAll("#locList .lrow").length > 0, null, { timeout: 15000 });
   await page.waitForTimeout(3200);
   const selfLoc = await page.evaluate(() => ({
@@ -83,13 +87,21 @@ try {
   await page.locator('#udxInstStack .udx-anc[data-kind="org"]').click();
   await page.waitForFunction(() => document.querySelector("#list li[data-self]"), null, { timeout: 8000 });
   await page.evaluate(() => document.querySelector('#list li[data-id="wikidata:Q1053170"]')?.click());
-  await page.waitForFunction(() => document.body.classList.contains("locv") && document.querySelectorAll("#locList .lrow").length > 0, null, { timeout: 15000 });
+  await page.waitForTimeout(200);
+  if (!(await page.evaluate(() => document.body.classList.contains("fltfs")))) await page.locator("#bInst").click();
+  await page.waitForFunction(() => document.querySelector("#list li[data-st]") || (document.body.classList.contains("locv") && document.querySelectorAll("#locList .lrow").length > 0), null, { timeout: 15000 });
+  const drilled = await page.evaluate(() => {
+    const st = document.querySelector("#list li[data-st]");
+    if (st) st.click();
+    return !!st;
+  });
+  if (drilled) await page.waitForFunction(() => document.body.classList.contains("locv") && document.querySelectorAll("#locList .lrow").length > 0, null, { timeout: 15000 });
   const leaf = await page.evaluate(() => ({
     stack: [...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim()),
     first: ((document.querySelector("#locList .lrow .nm") || {}).textContent || "").trim(),
     people: document.body.dataset.people || "",
   }));
-  assert.deepEqual(leaf.stack, ["All", "Companies", "Marriott", "Courtyard by Marriott"]);
+  assert.deepEqual(leaf.stack.slice(0, 4), ["All", "Companies", "Marriott", "Courtyard by Marriott"]);
   assert.match(leaf.first, /, [A-Z]{2}$/);
 
   await page.locator('#udxInstStack .udx-anc[data-kind="sub"]').click();
@@ -110,6 +122,8 @@ try {
   await page.keyboard.type("Courtyard");
   await page.waitForFunction(() => [...document.querySelectorAll("#list li[data-id] .nm")].some((el) => /Courtyard by Marriott/.test(el.textContent || "")), null, { timeout: 8000 });
   await page.evaluate(() => document.querySelector('#list li[data-id="wikidata:Q1053170"]')?.click());
+  await page.waitForTimeout(200);
+  await page.locator("#bInst").click();
   await page.waitForFunction(() => [...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim()).includes("Courtyard by Marriott"), null, { timeout: 10000 });
   const typed = await stack(page);
   assert.deepEqual(typed, ["All", "Companies", "Marriott", "Courtyard by Marriott"]);
