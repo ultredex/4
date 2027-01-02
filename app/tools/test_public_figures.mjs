@@ -40,7 +40,7 @@ assert.ok(doc.rows.find((r) => r.n === "John G. Roberts, Jr.").al.includes("John
 assert.equal(base.rows.some((r) => r.n === "Marco Rubio"), true, "existing Marco Rubio candidate stays");
 
 assert.match(js, /A\("\/public-figures.json"\)/);
-assert.match(js, /https:\/\/v4a\.ge0r9b\.workers\.dev\/ultredex-share\/public-figures\.json/);
+assert.equal(js.includes("https://v4a.ge0r9b.workers.dev/ultredex-share/public-figures.json"), false);
 assert.match(js, /function udxPeopleHtml\(\)\{let typed=/);
 assert.equal(js.includes('function udxPeopleHtml(){return"";'), false);
 assert.match(js, /if\(typed\)return""/);
