@@ -2541,13 +2541,7 @@ html body.d096 #listHead:not(:has(> :not(:empty))) {
 html body.d096.geofs #geofs {
   top: calc(var(--sat) + 106px) !important;
   max-height: none !important;
-}
-html:not(.udx-embed) body.d096.geofs #geofs {
-  bottom: calc(var(--sab) + 102px) !important;
-}
-html.udx-embed:not(.udx-embed-slot) body.d096.geofs #geofs {
-  bottom: calc(var(--sab) + 50px) !important;
-}
-html.udx-embed.udx-embed-slot body.d096.geofs #geofs {
-  bottom: calc(var(--sab) + 54px) !important;
+  /* Seat the open menu on the measured place-bar top. Embed bars ignore
+     --sab, and a hard-coded bottom offset misses that bar. */
+  bottom: var(--geofs-bar-gap, 50px) !important;
 }
