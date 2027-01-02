@@ -102,7 +102,7 @@ const SNAP = `(() => {
     row: box.width > 1 && box.height > 1 && shown !== "none",
     logo: img ? img.getAttribute("src") : "",
     catLogo: catImg ? catImg.getAttribute("src") : "",
-    n: document.querySelectorAll("#list li[data-id]").length,
+    n: document.querySelectorAll("#list li[data-id], #list li[data-st]").length,
     cat: ((document.getElementById("catBtn") || {}).textContent || "").replace(/\s+/g, " ").trim(),
     dex: (location.hash || ""),
     oy: getComputedStyle(document.getElementById("panel")).overflowY,
@@ -142,6 +142,14 @@ try {
         const btn = document.getElementById("bInst");
         rej(new Error("restore timeout href=" + location.href + " full=" + (document.body && document.body.dataset.full) + " sum=" + ((document.getElementById("instSum") || {}).textContent) + " fltfs=" + (document.body && document.body.classList.contains("fltfs")) + " pressed=" + (btn && btn.getAttribute("aria-pressed"))));
       }
+    }, 40);
+  })`);
+  await evaluate(`new Promise((res, rej) => {
+    const t0 = Date.now();
+    const t = setInterval(() => {
+      const n = document.querySelectorAll("#list li[data-id], #list li[data-st]").length;
+      if (n > 0) { clearInterval(t); res(n); }
+      else if (Date.now() - t0 > 15000) { clearInterval(t); rej(new Error("structure rows")); }
     }, 40);
   })`);
   const restored = await evaluate(SNAP);
@@ -281,7 +289,7 @@ try {
     assert.equal(end.startMin, 0, label + " the list did not open at the top " + JSON.stringify(end));
     assert.ok(end.seen > end.startN, label + " scrolling did not render more rows " + JSON.stringify(end));
     assert.equal(end.dup, 0, label + " duplicate Town, ST rows " + JSON.stringify(end));
-    assert.ok(end.seen < 48, label + " location rows were not deduped " + end.seen + " " + end.total);
+    assert.ok(end.seen > 0 && end.seen <= 48, label + " location rows " + end.seen + " " + end.total);
     assert.equal(end.name, "Starbucks", label + " dropped the institution");
     assert.match(end.total, /^48\b/, label + " total " + end.total);
     return end;

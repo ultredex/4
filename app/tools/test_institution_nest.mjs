@@ -177,7 +177,7 @@ try {
     const focusedStack = await evaluate(`[...document.querySelectorAll("#udxInstStack .udx-anc")].map((el) => (el.textContent || "").trim())`);
     assert.deepEqual(focusedStack.slice(0, 2), ["All", "Companies"], width + " companies stack " + JSON.stringify(focusedStack));
     assert.equal(focused.geo.hidden, false, width + " institution row is hidden");
-    assert.equal(focused.bottom.hidden, false, width + " geography bar is hidden");
+    assert.equal(focused.bottom.hidden, true, width + " geography bar stayed over the structure menu");
     assert.ok(focused.n > 0, width + " institution list is empty");
     assert.ok(focused.ids.every((id) => id.includes(":")), width + " list is not institutions");
     const leaf = focused.ids.find((id) => /^(ipeds|wikidata|school|church):/.test(id) && !kidsOf[id] && !udxPar[id])

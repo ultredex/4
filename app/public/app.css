@@ -2395,7 +2395,7 @@ html.udx-embed body.d096:not(.srchfs) #barSearch {
    gray (#f0f0f0) with a gray band under the last result. Keep both rows, their
    dividers, and the filter button exactly where and how the map view draws
    them, hide the stack, and keep the list white. */
-html.udx-embed body.d096.fltfs.udx-inline-inst #udxInstStack {
+html.udx-embed body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #udxInstStack {
   display: none !important;
 }
 html.udx-embed body.d096.d096.fltfs.udx-inline-inst #barGeo,
@@ -2412,15 +2412,15 @@ html.udx-embed body.d096.d096.listv.fltfs.udx-inline-inst #barGeo {
 html.udx-embed body.d096.fltfs.udx-inline-inst #barGeo > #geoLbl {
   display: none !important;
 }
-html.udx-embed body.d096.fltfs.udx-inline-inst #bInst,
-html.udx-embed body.d096.fltfs.udx-inline-inst #bInst.on {
+html.udx-embed body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #bInst,
+html.udx-embed body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #bInst.on {
   background: var(--wlg-bg) !important;
   border-color: var(--wlg-ring) !important;
   box-shadow: var(--wlg-shadow) !important;
   color: #111 !important;
 }
-html.udx-embed body.d096.fltfs.udx-inline-inst #bInst.on svg,
-html.udx-embed body.d096.fltfs.udx-inline-inst #bInst svg {
+html.udx-embed body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #bInst.on svg,
+html.udx-embed body.d096.fltfs.udx-inline-inst:has(#instLbl.typing) #bInst svg {
   stroke: #000 !important;
 }
 html.udx-embed body.d096.d096.listv.fltfs.udx-inst-stack.udx-inline-inst #panel,
@@ -2550,4 +2550,58 @@ html.udx-embed:not(.udx-embed-slot) body.d096.geofs #geofs {
 }
 html.udx-embed.udx-embed-slot body.d096.geofs #geofs {
   bottom: calc(var(--sab) + 54px) !important;
+}
+
+/* FIX-88: #bInst opens the org-structure menu. Full screen between the
+   header and the tab bar, no map, dark button. Type-ahead stays on the field. */
+html body.d096.udx-inst-structure #bInst,
+html body.d096.udx-inst-structure #bInst.on {
+  background: #000 !important;
+  color: #fff !important;
+}
+html body.d096.udx-inst-structure #bInst svg,
+html body.d096.udx-inst-structure #bInst.on svg {
+  stroke: #fff !important;
+}
+html body.d096.fltfs.udx-inst-structure #barBottom,
+html body.d096.fltfs.udx-inst-structure #map {
+  visibility: hidden !important;
+}
+html body.d096.fltfs.udx-inst-structure #panel,
+html body.d096.listv.fltfs.udx-inst-structure #panel,
+html body.d096.listv.fltfs.udx-inst-stack.udx-inst-structure #panel {
+  bottom: var(--navTotal, var(--nav, 54px)) !important;
+  background: #fff !important;
+  overflow-y: auto !important;
+}
+html.udx-embed body.d096.fltfs.udx-inst-structure #panel,
+html.udx-embed body.d096.listv.fltfs.udx-inst-structure #panel {
+  bottom: 0 !important;
+}
+html body.d096.fltfs.udx-inst-structure #list li[data-udx-hide="1"] {
+  display: none !important;
+}
+html body.d096.fltfs.udx-inst-structure #list li[data-st] {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 64px !important;
+  height: 64px !important;
+  padding: 0 calc(10px + 52px + 12px + var(--sar)) 0 12px !important;
+  border-bottom: 1px solid rgba(0, 0, 0, .08) !important;
+  background: #fff !important;
+}
+html body.d096.fltfs.udx-inst-structure #list li[data-st] .th {
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  margin: 0 12px 0 0 !important;
+}
+html body.d096.fltfs.udx-inst-structure #list li[data-st] .nm {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+html body.d096.fltfs.udx-inst-structure #list li[data-st] .dr {
+  margin-left: auto;
+  color: #8e8e93;
+  font-size: 22px;
 }
