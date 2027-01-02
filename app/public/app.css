@@ -1046,6 +1046,14 @@ body.d096 #geoMenu .oic.uv svg {
 body.d096.fltfs #barBottom > .fieldwrap {
   display: none !important;
 }
+/* After an institution is picked, Directory stays in flt-fs and shows the
+   location list. The bottom place field has to stay tappable there. */
+body.d096.fltfs.locv #barBottom > .fieldwrap {
+  display: flex !important;
+}
+body.d096.fltfs.locv #geoCap {
+  display: none !important;
+}
 body.d096.fltfs #bGlobe {
   margin-left: auto !important;
 }
