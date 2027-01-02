@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "asof": "2027-01-01",
-  "source_id": "ultrevote-v4-public-figures-20270101",
-  "criteria": "Current U.S. Cabinet listed on whitehouse.gov, current Supreme Court justices listed on supremecourt.gov, and the Federal Reserve Chair listed on federalreserve.gov. Each row has name, thumbnail, institution, location, and title. Portraits are official U.S. government works or otherwise licensed files already allowed by the Directory share policy. Ballotpedia is excluded.",
-  "people": 31,
-  "with_thumb": 31,
+  "asof": "2027-01-02",
+  "source_id": "ultrevote-v4-public-figures-20270102",
+  "criteria": "Current U.S. Cabinet listed on whitehouse.gov, current Supreme Court justices listed on supremecourt.gov, the Federal Reserve Board listed on federalreserve.gov, the White House Chief of Staff named on whitehouse.gov, the U.S. Representative to the United Nations listed on usun.usmission.gov, and the Joint Chiefs of Staff named on official service pages. Each row has name, thumbnail, institution, location, and title. Portraits are official U.S. government works or otherwise licensed files already allowed by the Directory share policy. Ballotpedia is excluded. Elected officials already in the Directory are not repeated here.",
+  "people": 46,
+  "with_thumb": 46,
   "rows": [
     {
       "id": "pf:marco-rubio",
@@ -221,8 +221,7 @@
       "al": [
         "Robert F Kennedy Jr",
         "RFK Jr",
-        "Robert Kennedy Jr",
-        "Robert F Kennedy Jr"
+        "Robert Kennedy Jr"
       ],
       "o": [
         "public"
@@ -759,9 +758,9 @@
     {
       "id": "pf:kevin-warsh",
       "n": "Kevin Warsh",
-      "title": "Chair",
+      "title": "Chairman",
       "titles": [
-        "Chair"
+        "Chairman"
       ],
       "institution": "Board of Governors of the Federal Reserve System",
       "location": "Washington, DC",
@@ -772,9 +771,10 @@
       "credit": "Federalreserve, https://www.flickr.com/photos/federalreserve/55341882470/",
       "psrc": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Kevin_M._Warsh_%28cropped%292.jpg",
       "src": "https://www.federalreserve.gov/aboutthefed/bios/board/warsh.htm",
-      "asof": "2027-01-01",
-      "line": "Chair · Board of Governors of the Federal Reserve System · Washington, DC",
+      "asof": "2027-01-02",
+      "line": "Chairman · Board of Governors of the Federal Reserve System · Washington, DC",
       "al": [
+        "Kevin M. Warsh",
         "Fed Chair Warsh",
         "Federal Reserve Chair"
       ],
@@ -782,6 +782,407 @@
         "public"
       ],
       "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:philip-jefferson",
+      "n": "Philip N. Jefferson",
+      "title": "Vice Chair",
+      "titles": [
+        "Vice Chair"
+      ],
+      "institution": "Board of Governors of the Federal Reserve System",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/philip-jefferson.webp",
+      "lic": "public domain",
+      "credit": "Federal Reserve Board, https://www.federalreserve.gov/aboutthefed/bios/board/jefferson.htm",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Jefferson_Philip_BDM_June_16_22-091_8x10_(52247534443).jpg",
+      "src": "https://www.federalreserve.gov/aboutthefed/bios/board/jefferson.htm",
+      "asof": "2027-01-02",
+      "line": "Vice Chair · Board of Governors of the Federal Reserve System · Washington, DC",
+      "al": [
+        "Philip Jefferson",
+        "Phil Jefferson"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:michelle-bowman",
+      "n": "Michelle W. Bowman",
+      "title": "Vice Chair for Supervision",
+      "titles": [
+        "Vice Chair for Supervision"
+      ],
+      "institution": "Board of Governors of the Federal Reserve System",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/michelle-bowman.webp",
+      "lic": "public domain",
+      "credit": "U.S. Federal Reserve, https://www.federalreserve.gov/aboutthefed/bios/board/bowman.htm",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Michelle_Bowman.jpg",
+      "src": "https://www.federalreserve.gov/aboutthefed/bios/board/bowman.htm",
+      "asof": "2027-01-02",
+      "line": "Vice Chair for Supervision · Board of Governors of the Federal Reserve System · Washington, DC",
+      "al": [
+        "Michelle Bowman"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:christopher-waller",
+      "n": "Christopher J. Waller",
+      "title": "Governor",
+      "titles": [
+        "Governor"
+      ],
+      "institution": "Board of Governors of the Federal Reserve System",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/christopher-waller.webp",
+      "lic": "public domain",
+      "credit": "Federal Reserve Board, https://www.federalreserve.gov/aboutthefed/bios/board/waller.htm",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Christopher_J._Waller,_Federal_Reserve_Governor.jpg",
+      "src": "https://www.federalreserve.gov/aboutthefed/bios/board/waller.htm",
+      "asof": "2027-01-02",
+      "line": "Governor · Board of Governors of the Federal Reserve System · Washington, DC",
+      "al": [
+        "Christopher Waller",
+        "Chris Waller"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:lisa-cook",
+      "n": "Lisa D. Cook",
+      "title": "Governor",
+      "titles": [
+        "Governor"
+      ],
+      "institution": "Board of Governors of the Federal Reserve System",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/lisa-cook.webp",
+      "lic": "public domain",
+      "credit": "Federal Reserve Board, https://www.federalreserve.gov/aboutthefed/bios/board/cook.htm",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Lisa_D._Cook,_Federal_Reserve_Governor.jpg",
+      "src": "https://www.federalreserve.gov/aboutthefed/bios/board/cook.htm",
+      "asof": "2027-01-02",
+      "line": "Governor · Board of Governors of the Federal Reserve System · Washington, DC",
+      "al": [
+        "Lisa Cook"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:michael-barr",
+      "n": "Michael S. Barr",
+      "title": "Governor",
+      "titles": [
+        "Governor"
+      ],
+      "institution": "Board of Governors of the Federal Reserve System",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/michael-barr.webp",
+      "lic": "public domain",
+      "credit": "Federal Reserve Board, https://www.federalreserve.gov/aboutthefed/bios/board/barr.htm",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Michael_S._Barr,_Federal_Reserve_Member.jpg",
+      "src": "https://www.federalreserve.gov/aboutthefed/bios/board/barr.htm",
+      "asof": "2027-01-02",
+      "line": "Governor · Board of Governors of the Federal Reserve System · Washington, DC",
+      "al": [
+        "Michael Barr",
+        "Michael S Barr"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Board of Governors of the Federal Reserve System"
+    },
+    {
+      "id": "pf:stephen-miller",
+      "n": "Stephen Miller",
+      "title": "White House Chief of Staff",
+      "titles": [
+        "White House Chief of Staff"
+      ],
+      "institution": "The White House",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/stephen-miller.webp",
+      "lic": "public domain",
+      "credit": "The White House, https://commons.wikimedia.org/wiki/File:Stephen_Miller_July_2025.jpg",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Stephen_Miller_July_2025.jpg",
+      "src": "https://www.whitehouse.gov/releases/2026/11/president-trump-names-stephen-miller-as-33rd-white-house-chief-of-staff/",
+      "asof": "2027-01-02",
+      "line": "White House Chief of Staff · The White House · Washington, DC",
+      "al": [
+        "Stephen Miller Chief of Staff"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "The White House"
+    },
+    {
+      "id": "pf:mike-waltz",
+      "n": "Mike Waltz",
+      "title": "U.S. Representative to the United Nations",
+      "titles": [
+        "U.S. Representative to the United Nations"
+      ],
+      "institution": "United States Mission to the United Nations",
+      "location": "New York, NY",
+      "st": "NY",
+      "sf": "36",
+      "th": "/img/people/public/mike-waltz.webp",
+      "lic": "public domain",
+      "credit": "United States Mission to the United Nations, https://usun.usmission.gov/ambassador-michael-waltz/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Mike_Waltz_as_the_U.S._ambassador_to_the_United_Nations.jpg",
+      "src": "https://usun.usmission.gov/ambassador-michael-waltz/",
+      "asof": "2027-01-02",
+      "line": "U.S. Representative to the United Nations · United States Mission to the United Nations · New York, NY",
+      "al": [
+        "Michael Waltz",
+        "Ambassador Mike Waltz"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "United States Mission to the United Nations"
+    },
+    {
+      "id": "pf:dan-caine",
+      "n": "Dan Caine",
+      "title": "Chairman of the Joint Chiefs of Staff",
+      "titles": [
+        "Chairman of the Joint Chiefs of Staff"
+      ],
+      "institution": "Joint Chiefs of Staff",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/dan-caine.webp",
+      "lic": "public domain",
+      "credit": "U.S. Department of Defense, https://www.jcs.mil/Leadership/Article-View/Article/1974872/gen-dan-caine/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:General_John_D._Caine.jpg",
+      "src": "https://www.jcs.mil/Leadership/Article-View/Article/1974872/gen-dan-caine/",
+      "asof": "2027-01-02",
+      "line": "Chairman of the Joint Chiefs of Staff · Joint Chiefs of Staff · Washington, DC",
+      "al": [
+        "John D. Caine",
+        "General Dan Caine"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Joint Chiefs of Staff"
+    },
+    {
+      "id": "pf:christopher-mahoney",
+      "n": "Christopher J. Mahoney",
+      "title": "Vice Chairman of the Joint Chiefs of Staff",
+      "titles": [
+        "Vice Chairman of the Joint Chiefs of Staff"
+      ],
+      "institution": "Joint Chiefs of Staff",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/christopher-mahoney.webp",
+      "lic": "public domain",
+      "credit": "U.S. Marine Corps, https://www.jcs.mil/Leadership/Article-View/Article/2022515/gen-christopher-j-mahoney/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Gen_Christopher_J._Mahoney_(2).jpg",
+      "src": "https://www.jcs.mil/Leadership/Article-View/Article/2022515/gen-christopher-j-mahoney/",
+      "asof": "2027-01-02",
+      "line": "Vice Chairman of the Joint Chiefs of Staff · Joint Chiefs of Staff · Washington, DC",
+      "al": [
+        "Christopher Mahoney",
+        "Gen. Christopher J. Mahoney"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "Joint Chiefs of Staff"
+    },
+    {
+      "id": "pf:christopher-laneve",
+      "n": "Christopher C. LaNeve",
+      "title": "Acting Chief of Staff of the Army",
+      "titles": [
+        "Acting Chief of Staff of the Army"
+      ],
+      "institution": "U.S. Army",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/christopher-laneve.webp",
+      "lic": "public domain",
+      "credit": "U.S. Army, https://www.army.mil/article/297616/from_the_army_acquisition_executive_how_the_army_fights_must_shape_how_the_army_acquires",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Christopher_C._LaNeve_(2).jpg",
+      "src": "https://www.army.mil/article/297616/from_the_army_acquisition_executive_how_the_army_fights_must_shape_how_the_army_acquires",
+      "asof": "2027-01-02",
+      "line": "Acting Chief of Staff of the Army · U.S. Army · Washington, DC",
+      "al": [
+        "Christopher LaNeve",
+        "Gen. Christopher C. LaNeve"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "U.S. Army"
+    },
+    {
+      "id": "pf:daryl-caudle",
+      "n": "Daryl Caudle",
+      "title": "Chief of Naval Operations",
+      "titles": [
+        "Chief of Naval Operations"
+      ],
+      "institution": "U.S. Navy",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/daryl-caudle.webp",
+      "lic": "public domain",
+      "credit": "U.S. Navy, https://www.navy.mil/Leadership/Flag-Officer-Biographies/Article/2236204/admiral-daryl-caudle/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:ADM_Daryl_L._Caudle_(2).jpg",
+      "src": "https://www.navy.mil/Leadership/Flag-Officer-Biographies/Article/2236204/admiral-daryl-caudle/",
+      "asof": "2027-01-02",
+      "line": "Chief of Naval Operations · U.S. Navy · Washington, DC",
+      "al": [
+        "Daryl L. Caudle",
+        "Admiral Daryl Caudle"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "U.S. Navy"
+    },
+    {
+      "id": "pf:kenneth-wilsbach",
+      "n": "Kenneth S. Wilsbach",
+      "title": "Chief of Staff of the Air Force",
+      "titles": [
+        "Chief of Staff of the Air Force"
+      ],
+      "institution": "U.S. Air Force",
+      "location": "Arlington, VA",
+      "st": "VA",
+      "sf": "51",
+      "th": "/img/people/public/kenneth-wilsbach.webp",
+      "lic": "public domain",
+      "credit": "U.S. Air Force, https://www.af.mil/About-Us/Biographies/Display/Article/108478/kenneth-s-wilsbach/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Gen_Kenneth_S._Wilsbach_(4).jpg",
+      "src": "https://www.af.mil/About-Us/Biographies/Display/Article/108478/kenneth-s-wilsbach/",
+      "asof": "2027-01-02",
+      "line": "Chief of Staff of the Air Force · U.S. Air Force · Arlington, VA",
+      "al": [
+        "Kenneth Wilsbach",
+        "Ken Wilsbach"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "U.S. Air Force"
+    },
+    {
+      "id": "pf:eric-smith",
+      "n": "Eric M. Smith",
+      "title": "Commandant of the Marine Corps",
+      "titles": [
+        "Commandant of the Marine Corps"
+      ],
+      "institution": "U.S. Marine Corps",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/eric-smith.webp",
+      "lic": "public domain",
+      "credit": "U.S. Marine Corps, https://www.cmc.marines.mil/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Eric_M._Smith_(2).jpg",
+      "src": "https://www.cmc.marines.mil/",
+      "asof": "2027-01-02",
+      "line": "Commandant of the Marine Corps · U.S. Marine Corps · Washington, DC",
+      "al": [
+        "Eric Smith",
+        "General Eric M. Smith"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "U.S. Marine Corps"
+    },
+    {
+      "id": "pf:douglas-schiess",
+      "n": "Douglas A. Schiess",
+      "title": "Chief of Space Operations",
+      "titles": [
+        "Chief of Space Operations"
+      ],
+      "institution": "U.S. Space Force",
+      "location": "Arlington, VA",
+      "st": "VA",
+      "sf": "51",
+      "th": "/img/people/public/douglas-schiess.webp",
+      "lic": "public domain",
+      "credit": "U.S. Space Force, https://www.spaceforce.mil/DesktopModules/ArticleCS/Print.aspx?Article=3027628&ModuleId=924&PortalId=2",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Maj_Gen_Douglas_A._Schiess.jpg",
+      "src": "https://www.spaceforce.mil/DesktopModules/ArticleCS/Print.aspx?Article=3027628&ModuleId=924&PortalId=2",
+      "asof": "2027-01-02",
+      "line": "Chief of Space Operations · U.S. Space Force · Arlington, VA",
+      "al": [
+        "Douglas Schiess",
+        "Doug Schiess"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "U.S. Space Force"
+    },
+    {
+      "id": "pf:steven-nordhaus",
+      "n": "Steven S. Nordhaus",
+      "title": "Chief of the National Guard Bureau",
+      "titles": [
+        "Chief of the National Guard Bureau"
+      ],
+      "institution": "National Guard Bureau",
+      "location": "Washington, DC",
+      "st": "DC",
+      "sf": "11",
+      "th": "/img/people/public/steven-nordhaus.webp",
+      "lic": "public domain",
+      "credit": "U.S. National Guard, https://www.nationalguard.mil/Leadership/CNGB/",
+      "psrc": "https://commons.wikimedia.org/wiki/File:Gen_Steven_S._Nordhaus.jpg",
+      "src": "https://www.nationalguard.mil/Leadership/CNGB/",
+      "asof": "2027-01-02",
+      "line": "Chief of the National Guard Bureau · National Guard Bureau · Washington, DC",
+      "al": [
+        "Steven Nordhaus"
+      ],
+      "o": [
+        "public"
+      ],
+      "srcn": "National Guard Bureau"
     }
   ],
   "share": "https://v4a.ge0r9b.workers.dev/ultredex-share/public-figures.json"
